@@ -102,6 +102,7 @@ for step in range(start, a.steps):
     if step % ev == 0 or step == a.steps - 1:
         b = bits(); curve.append((step, b / P)); print(f'step {step} loss {loss.item():.4f} bpp {b/P:.3f} t {time.time()-t0:.0f}s', flush=True)
 B = bits(); H = a.N * (a.L - 1) * math.log2(a.V)
-out = dict(vars(a), P=P, mem_bits=B, H_bits=H, bpp=B / P, frac=B / H, secs=time.time() - t0, curve=curve)
+out = dict(vars(a), P=P, mem_bits=B, H_bits=H, bpp=B / P, frac=B / H, secs=time.time() - t0, curve=curve,
+           bpp_morris=(B + a.N * math.log2(a.V)) / P, P_untied=P + (a.V * a.d if a.tie else 0))
 print(json.dumps(out), flush=True)
 if a.save: torch.save({'args': vars(a), 'state': model.state_dict(), 'data_seed': 1000 + a.seed, 'result': out}, a.save)

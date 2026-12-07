@@ -1,0 +1,14 @@
+{
+ "configs": [
+  "--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 3e-3 --eval_every 1000 --tie 1 --init gpt2 --steps 20000 --seed 0",
+  "--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 3e-3 --eval_every 1000 --tie 1 --init gpt2 --steps 20000 --seed 1",
+  "--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 3e-3 --eval_every 1000 --tie 1 --init gpt2 --steps 20000 --seed 2",
+  "--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 3e-3 --eval_every 1000 --tie 1 --init torch --steps 20000",
+  "--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 3e-3 --eval_every 1000 --tie 0 --init gpt2 --steps 20000",
+  "--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 3e-3 --eval_every 1000 --tie 1 --init gpt2 --steps 20000 --opt muon --mlr 0.05",
+  "--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 3e-3 --eval_every 1000 --tie 1 --init gpt2 --steps 20000 --dtype bf16",
+  "--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 3e-3 --eval_every 1000 --tie 1 --init gpt2 --steps 5000",
+  "--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 3e-3 --eval_every 1000 --tie 1 --init gpt2 --steps 80000",
+  "--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 1e-3 --eval_every 1000 --tie 1 --init gpt2 --steps 20000"
+ ]
+}
