@@ -1,0 +1,18 @@
+{
+ "jobs": [
+  [
+   "--V 32 --L 64 --d 32 --layers 1 --N 214 --bs 128 --steps 10000 --lr 3e-3",
+   "--V 32 --L 64 --d 32 --layers 1 --N 428 --bs 128 --steps 10000 --lr 3e-3",
+   "--V 128 --L 64 --d 32 --layers 1 --N 208 --bs 128 --steps 10000 --lr 3e-3",
+   "--V 128 --L 64 --d 32 --layers 1 --N 417 --bs 128 --steps 10000 --lr 3e-3"
+  ],
+  [
+   "--V 512 --L 64 --d 32 --layers 1 --N 335 --bs 128 --steps 10000 --lr 3e-3",
+   "--V 512 --L 64 --d 32 --layers 1 --N 671 --bs 128 --steps 10000 --lr 3e-3",
+   "--V 2048 --L 64 --d 32 --layers 1 --N 842 --bs 128 --steps 10000 --lr 3e-3",
+   "--V 2048 --L 64 --d 32 --layers 1 --N 1684 --bs 128 --steps 10000 --lr 3e-3"
+  ]
+ ],
+ "par": 4,
+ "threads": 1
+}

@@ -1,0 +1,10 @@
+step 0 loss 5.0216 bpp 0.328 t 8s
+step 20 loss 3.6758 bpp 1.942 t 210s
+step 40 loss 3.5646 bpp 2.114 t 417s
+step 60 loss 3.5242 bpp 2.178 t 659s
+step 80 loss 3.5006 bpp 2.216 t 909s
+step 100 loss 3.4866 bpp 2.238 t 1177s
+step 120 loss 3.4757 bpp 2.256 t 1608s
+step 140 loss 3.4673 bpp 2.269 t 2033s
+step 160 loss 3.4604 bpp 2.281 t 2437s
+step 180 loss 3.4549 bpp 2.289 t 3060s
