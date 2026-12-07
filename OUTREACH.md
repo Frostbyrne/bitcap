@@ -17,7 +17,7 @@ Evidence links used in every item:
 
 - **Channel:** email to the corresponding author (address on the arXiv PDF). There is no official code repository
   to file an issue on (checked `gh repo list jxmorris12`, 2026-12-07).
-- **Status:** DRAFTED
+- **Status:** SENT 2026-12-07 by monitor outreach fork to saeedm@meta.com (the corresponding author named on the arXiv PDF), with figures corrected to results/factors_report.md (bf16 -17%, not -35%; unverifiable 3.39e5 figure omitted)
 
 **Subject:** CPU reproduction of your 1-layer d=32 capacity result + protocol-sensitivity numbers
 
