@@ -19,12 +19,17 @@ written float64 verifier and changes one protocol choice at a time.
    −22% to +9% at V=128, and by up to −46% at the paper's own scale.** These choices are initialization (−22%), precision (pure bf16 −17%), training length (−12% at 5k, +9% at 80k steps),
    learning rate (−10%), tied-vs-untied output head and optimizer (Muon +4%). Seed-to-seed spread is ±3%. Most of these choices go unreported in the capacity
    literature.
-3. **"Bits per parameter" depends on what you count.**
+3. **The accounting in Morris et al. credits the unpredictable first token of every sequence, and this inflates
+   "capacity" without bound as N grows.** Their own Table 2 reports up to 26% more memorization than is
+   information-theoretically possible without that credit. On their smallest model, strict memorization
+   plateaus at 3.70 bits/param, while the same checkpoints scored their way reach 4.26 at N=4096 and 5.76 at
+   N=16384 (see the section on Morris et al.'s reported memorization).
+4. **"Bits per parameter" depends on what you count.**
    - Untying the output head stores 25% *more* bits in total but 5% *fewer* per parameter.
    - Crediting the unpredictable first token of each sequence, as the formula H = N·S·log₂V in Morris et al.
      does, adds N·log₂V/P. That is +7.5% here, and it grows linearly with dataset size N. A "maximum over N"
      capacity under that accounting is therefore biased toward large N.
-4. **Capacity keeps creeping up with training budget, roughly logarithmically.** The values are 2.58 (5k steps),
+5. **Capacity keeps creeping up with training budget, roughly logarithmically.** The values are 2.58 (5k steps),
    2.93 (20k) and 3.16 (100k), and the curve has not saturated at 100k steps for a 6.4k-parameter model. The
    apparent end-of-run plateaus are set by the learning-rate schedule annealing to zero.
 
@@ -77,6 +82,27 @@ framing (L161, L273) argues against it. Only the authors' code can rule it out.
 
 Side note from the same review: at S = 64, 128 and 256 the "Expected" column equals ≈3.54 × Params, not the stated
 α = 3.642 × Params.
+
+### Measured directly: with first-token credit, "capacity" grows without bound in N
+
+We trained Morris et al.'s smallest model (P = 80,352) on N = 2048 to 16384 random sequences with the same
+20k-step budget. Each model is scored both ways. The verifier agrees to within 3·10⁻⁷ on all four.
+
+| N | strict bits/param | memorized bits | Morris-accounted bits/param | first-token credit (bits/param) |
+|---|---|---|---|---|
+| 2048 | 3.501 | 281280 | 3.781 | 0.280 |
+| 4096 | 3.697 | 297045 | 4.258 | 0.561 |
+| 8192 | 3.700 | 297333 | 4.822 | 1.121 |
+| 16384 | 3.519 | 282760 | 5.762 | 2.243 |
+
+![two accountings](results/nsweep_report.png)
+
+Strict memorization plateaus near **3.70 bits/param**, about 2.97·10⁵ bits, for N = 4–8k. The first-token
+credit is N·log₂V/P bits per parameter: +0.28 at N=2048, rising to +2.24 at N=16384. So the Morris-accounted value
+grows without bound with N: 3.78 → 4.26 → 4.82 → 5.76. Under that accounting, "capacity = maximum over dataset
+sizes" is set by the largest N at which training still memorizes most samples, not by what the weights store.
+At N=4096 the Morris-accounted value of this run (4.26) happens to equal the paper's reported 4.23 for this model.
+Whether the paper's Table 1 numbers carry this credit, and at which N, cannot be determined from the paper alone.
 
 ## One factor at a time
 

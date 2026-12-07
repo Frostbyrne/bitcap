@@ -132,5 +132,8 @@ Evidence links used in every item:
 > S−1 predicted tokens and subtracted from N·S·log2V, which counts each sequence's first token as memorized.
 >
 > In the capacity regime this adds N·log2V/P bits/param, which grows with N. Was the first token handled some
-> other way, for example with a packed fixed-order stream? The script and full table are at
+> other way, for example with a packed fixed-order stream? Measured on your smallest Table 1 model (P=80,352,
+> 20k steps): strict memorization plateaus at 3.70 bits/param for N=4k–8k. The same checkpoints scored with
+> N·S·log2V give 3.78, 4.26, 4.82 and 5.76 at N = 2k, 4k, 8k and 16k, so a max-over-N capacity under that
+> accounting keeps growing with N. The script and full table are at
 > https://github.com/Frostbyrne/bitcap (README section "Morris et al.'s reported memorization exceeds …").
