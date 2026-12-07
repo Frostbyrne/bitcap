@@ -1,0 +1,124 @@
+# bitcap: "3.6 bits per parameter" is a protocol, not a constant
+
+How much can a transformer memorize per parameter? The most cited answer is **≈3.6 bits/param**
+(Morris et al., *How much do language models memorize?*, arXiv:2505.24832, ICML 2026 oral). Other recent work reports
+≈2 (Allen-Zhu & Li; Basareh et al., arXiv:2610.34553) and 0.5–1 (Nguyen et al., arXiv:2611.01564), and the
+number has been used as a fixed constant, for example to estimate parameter counts of closed models.
+
+This repository measures memorization capacity of small GPT-2-style transformers on uniformly random token
+sequences entirely on CPU (GitHub Actions + a 2-core budget). It checks every number with an independently
+written float64 verifier and changes one protocol choice at a time.
+
+**Findings**
+
+1. **Morris et al. reproduce, as far as a CPU budget allows.** We trained their smallest model exactly
+   (1 layer, d=32, V=2048, S=64, tied embeddings; P = 80,352, which matches their parameter formula). After
+   20k steps at batch 256, about 0.25% of their 10⁶ × 2048 sequence presentations, it stores **2.67·10⁵ bits =
+   3.32 bits/param**. That is 79% of their fp32 figure (3.39·10⁵ bits, 4.23 bits/param) and still rising.
+2. **On the same model and the same random data, ordinary protocol choices move the measured bits/param by
+   −22% to +8%.** These choices are initialization, tied-vs-untied output head, optimizer, training length,
+   learning rate and precision. Seed-to-seed spread is ±3%. Most of these choices go unreported in the capacity
+   literature.
+3. **"Bits per parameter" depends on what you count.**
+   - Untying the output head stores 25% *more* bits in total but 5% *fewer* per parameter.
+   - Crediting the unpredictable first token of each sequence, as the formula H = N·S·log₂V in Morris et al.
+     does, adds N·log₂V/P. That is +7.5% here, and it grows linearly with dataset size N. A "maximum over N"
+     capacity under that accounting is therefore biased toward large N.
+4. **Capacity keeps creeping up with training budget, roughly logarithmically.** The values are 2.58 (5k steps),
+   2.93 (20k) and 3.16 (100k), and the curve has not saturated at 100k steps for a 6.4k-parameter model. The
+   apparent end-of-run plateaus are set by the learning-rate schedule annealing to zero.
+
+None of this contradicts Morris et al. Their numbers sit where our budget curve points. It does mean that a
+single bits/param figure is only meaningful together with its protocol, and that cross-paper comparisons
+(3.6 vs 2 vs 0.5–1) mix protocols.
+
+![one factor at a time](results/factors_report.png)
+
+## One factor at a time
+
+Setup: 1 layer, d=16, V=128, L=64, N=200 random sequences, batch 128, Adam lr 3e-3 with one-cycle schedule,
+tied embeddings counted once, GPT-2 init N(0, 0.02), 20k steps, fp32. Each row changes exactly one thing.
+
+<!-- FACTORS_TABLE -->
+| condition | bits/param | vs baseline | memorized bits |
+|---|---|---|---|
+| baseline (3 seeds) | 2.925 ± 0.098 | +0.0% | 18672 |
+| PyTorch default init | 2.274 | -22.3% | 14516 |
+| untied output head | 2.773 | -5.2% | 23382 |
+| Muon instead of Adam | 3.045 | +4.1% | 19439 |
+| 5k steps (vs 20k) | 2.578 | -11.9% | 16458 |
+| 100k steps (Actions run) | 3.162 | +8.1% | 20183 |
+| Morris accounting, baseline | 3.144 | +7.5% |  |
+<!-- /FACTORS_TABLE -->
+
+Earlier exploratory sweeps (untied head, PyTorch init; `results/s1–s3.jsonl`) give consistent effects:
+- **Muon vs Adam:** +7–10%.
+- **L-BFGS vs Adam:** ≈0.
+- **fp64 vs fp32:** ≈0.
+- **Pure-bf16 training (no fp32 master weights):** about −35%.
+- **Vocabulary size at fixed width:** weak effect (2.1–2.4 bits/param for V = 32–512 at 10k steps, untied, PyTorch init).
+
+## Reproduction of Morris et al., smallest model
+
+![reproduction](results/repro_report.png)
+
+| N | lr | bits/param | memorized bits | Morris accounting |
+|---|---|---|---|---|
+| 512 | 1e-3 | 3.113 | 250,158 | 3.183 |
+| 512 | 3e-3 | 3.311 | 266,014 | 3.381 |
+| 1024 | 1e-3 | 3.191 | 256,436 | 3.332 |
+| 1024 | 3e-3 | 3.319 | 266,727 | 3.460 |
+
+Paper (Table 1, same architecture): 3.39·10⁵ bits fp32 (4.23 bits/param) and 3.16·10⁵ bf16 (3.93), after 10⁶
+steps at batch 2048. All four of our checkpoints were re-scored by the independent verifier, with agreement
+≤ 2·10⁻⁷ relative. See `results/verification/repro.jsonl`.
+
+## Training budget
+
+![budget](results/budget_report.png)
+
+At 100k steps (d=16, tied, GPT-2 init): Adam 3.16, Muon 3.26, Adam lr 1e-3 2.97, and Adam with N=400 3.37
+(3.80 under Morris accounting).
+
+## Method
+
+Model: GPT-2-style pre-LN transformer (`src/cap.py`), trained on N sequences of L tokens drawn uniformly from V.
+
+Memorized bits = N·(L−1)·log₂V − NLL_bits(training set). With uniform data nothing can generalize, so every bit
+below the uniform code length is information about this particular training set that is stored in the weights.
+P counts unique parameters, so tied embeddings are counted once, matching Morris et al.
+
+**Verification.** `verify/verify.py` was written from a specification by a separate agent that never saw the
+training code. It re-implements the forward pass in float64 without `nn` modules, re-derives P and memorized
+bits from the saved checkpoints, and runs two controls:
+- **Fresh data:** the model on a newly drawn random dataset.
+- **Shuffled:** each training sequence's tokens shuffled.
+
+Both controls give strongly negative "memorization". Records are in `results/verification/`.
+
+**Compute.** All runs are CPU only: GitHub Actions chains of ≤30-minute stages with bit-exact checkpoint/resume
+(`.github/workflows/chain.yml`, `src/chainjob.py`), plus a 2-core local budget (`src/localchain.sh`).
+
+## Reproduce one number in ~1 hour on a laptop
+
+```
+pip install numpy torch --index-url https://download.pytorch.org/whl/cpu
+python src/cap.py --V 128 --L 64 --d 16 --layers 1 --tie 1 --init gpt2 --N 200 --bs 128 --steps 20000 --lr 3e-3 --save m.pt
+python verify/verify.py m.pt
+```
+
+## Limitations
+
+- **Small models only.** Models are small (6k–80k parameters). Effects could shrink or grow at the 10⁵–10⁷
+  scale of Morris et al.'s larger models.
+- **Shorter budget than the paper.** Our budget is ≤0.5% of Morris et al.'s per model. "Capacity" here is
+  memorization achieved under a stated budget, which is what any finite experiment measures.
+- **Unstated details in Morris et al.** Their learning rate, schedule, N grid and first-token handling are not
+  stated. Our reproduction fixes these explicitly, so the comparison is with their reported numbers, not their
+  exact runs.
+- **Few seeds.** Factor effects are single runs except the 3-seed baseline. Effects smaller than about ±3% (one
+  seed s.d.) are not resolved.
+
+## Citation
+
+See `CITATION.cff`. Lab notes, including dead ends, are in `NOTES.md`.
