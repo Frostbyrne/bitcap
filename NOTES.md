@@ -1,0 +1,9 @@
+# Lab notes (running)
+
+- s1–s3 used PyTorch default init (Embedding ~ N(0,1)) and an UNTIED output head counted in P.
+  Morris et al. use HF GPT-2: tied embeddings counted once, N(0,0.02) init.
+- Local check (d16 L1 V128 N152, 3k steps Adam): torch init 2.04 bpp -> GPT-2 init 2.35 bpp (+15%).
+- Tied-counting alone rescales untied numbers by P_untied/P_tied (1.32x for d16 V128).
+- Optimizer (untied, torch init, d16 L1, 40k-160k steps): Adam 2.43-2.52, Muon 2.60-2.69, L-BFGS 2.40, fp64 = fp32.
+- Pure-bf16 training (no fp32 master weights) loses ~35% capacity (1.6 vs 2.46).
+- Morris Table 1 decomposition: no emb/body split (emb ~2.9-4.0, body ~3.6-4.0 bits/param depending on weighting).
