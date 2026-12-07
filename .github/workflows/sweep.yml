@@ -1,0 +1,36 @@
+name: sweep
+on:
+  workflow_dispatch:
+    inputs:
+      sweep:
+        description: sweep file under sweeps/ (without .json)
+        required: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      idx: ${{ steps.p.outputs.idx }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: p
+        run: python3 -c "import json;c=json.load(open('sweeps/${{ inputs.sweep }}.json'));print('idx='+json.dumps(list(range(len(c['jobs'])))))" >> "$GITHUB_OUTPUT"
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        i: ${{ fromJson(needs.plan.outputs.idx) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - run: python src/runjob.py sweeps/${{ inputs.sweep }}.json ${{ matrix.i }} out
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: ${{ inputs.sweep }}-${{ matrix.i }}
+          path: out/

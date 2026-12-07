@@ -1,0 +1,47 @@
+{
+ "jobs": [
+  [
+   "--V 128 --L 64 --d 16 --layers 1 --N 64 --steps 10000 --bs 128 --lr 3e-3",
+   "--V 128 --L 64 --d 16 --layers 1 --N 76 --steps 10000 --bs 128 --lr 3e-3"
+  ],
+  [
+   "--V 128 --L 64 --d 16 --layers 1 --N 152 --steps 10000 --bs 128 --lr 3e-3",
+   "--V 128 --L 64 --d 16 --layers 2 --N 64 --steps 10000 --bs 128 --lr 3e-3"
+  ],
+  [
+   "--V 128 --L 64 --d 16 --layers 2 --N 106 --steps 10000 --bs 128 --lr 3e-3",
+   "--V 128 --L 64 --d 16 --layers 2 --N 212 --steps 10000 --bs 128 --lr 3e-3"
+  ],
+  [
+   "--V 128 --L 64 --d 32 --layers 1 --N 104 --steps 10000 --bs 128 --lr 3e-3",
+   "--V 128 --L 64 --d 32 --layers 1 --N 208 --steps 10000 --bs 128 --lr 3e-3"
+  ],
+  [
+   "--V 128 --L 64 --d 32 --layers 1 --N 417 --steps 10000 --bs 128 --lr 3e-3",
+   "--V 128 --L 64 --d 32 --layers 2 --N 161 --steps 10000 --bs 128 --lr 3e-3"
+  ],
+  [
+   "--V 128 --L 64 --d 32 --layers 2 --N 323 --steps 10000 --bs 128 --lr 3e-3",
+   "--V 128 --L 64 --d 32 --layers 2 --N 647 --steps 10000 --bs 128 --lr 3e-3"
+  ],
+  [
+   "--V 128 --L 64 --d 64 --layers 1 --N 320 --steps 10000 --bs 128 --lr 3e-3",
+   "--V 128 --L 64 --d 64 --layers 1 --N 640 --steps 10000 --bs 128 --lr 3e-3"
+  ],
+  [
+   "--V 128 --L 64 --d 64 --layers 1 --N 1280 --steps 10000 --bs 128 --lr 3e-3",
+   "--V 128 --L 64 --d 16 --layers 1 --N 152 --steps 40000 --bs 128 --lr 3e-3"
+  ],
+  [
+   "--V 128 --L 64 --d 16 --layers 1 --N 152 --steps 10000 --bs 128 --lr 3e-3 --dtype bf16",
+   "--V 128 --L 64 --d 16 --layers 1 --N 152 --steps 10000 --bs 128 --lr 1e-2"
+  ],
+  [
+   "--V 128 --L 64 --d 32 --layers 1 --N 417 --steps 40000 --bs 128 --lr 3e-3",
+   "--V 128 --L 64 --d 32 --layers 1 --N 417 --steps 10000 --bs 128 --lr 3e-3 --dtype bf16"
+  ],
+  [
+   "--V 128 --L 64 --d 32 --layers 1 --N 417 --steps 10000 --bs 128 --lr 1e-2"
+  ]
+ ]
+}
