@@ -8,10 +8,18 @@ p.add_argument('--heads', type=int, default=4); p.add_argument('--N', type=int, 
 p.add_argument('--steps', type=int, default=3000); p.add_argument('--lr', type=float, default=3e-3)
 p.add_argument('--bs', type=int, default=0); p.add_argument('--seed', type=int, default=0)
 p.add_argument('--dtype', default='fp32'); p.add_argument('--wd', type=float, default=0.0)
-p.add_argument('--threads', type=int, default=2); p.add_argument('--opt', default='adam'); p.add_argument('--mlr', type=float, default=0.02); p.add_argument('--tie', type=int, default=0); p.add_argument('--init', default='torch'); p.add_argument('--save', default=''); p.add_argument('--ckpt', default=''); p.add_argument('--budget', type=float, default=0); p.add_argument('--eval_every', type=int, default=0)
+p.add_argument('--threads', type=int, default=2); p.add_argument('--opt', default='adam'); p.add_argument('--mlr', type=float, default=0.02); p.add_argument('--tie', type=int, default=0); p.add_argument('--init', default='torch'); p.add_argument('--packed', type=int, default=0); p.add_argument('--save', default=''); p.add_argument('--ckpt', default=''); p.add_argument('--budget', type=float, default=0); p.add_argument('--eval_every', type=int, default=0)
 a = p.parse_args(); torch.set_num_threads(a.threads); torch.manual_seed(a.seed)
 g = torch.Generator().manual_seed(1000 + a.seed)
 X = torch.randint(0, a.V, (a.N, a.L), generator=g)
+if a.packed:
+    # nanoGPT-style: the N sequences form one fixed-order stream; train on random-offset windows of L+1 tokens,
+    # evaluate on aligned windows (as in the unofficial replication): window j predicts tokens j*L+1 .. j*L+L,
+    # i.e. sequence j's tokens 2..L plus sequence j+1's first token (which now has context).
+    stream = X.reshape(-1); allwin = stream.unfold(0, a.L + 1, 1)          # (N*L-L, L+1) view
+    Xeval = torch.stack([stream[j * a.L: j * a.L + a.L + 1] for j in range(a.N - 1)])
+else:
+    Xeval = X
 class Block(nn.Module):
     def __init__(s, d, h):
         super().__init__(); s.ln1 = nn.LayerNorm(d); s.att = nn.MultiheadAttention(d, h, batch_first=True, bias=True)
@@ -73,8 +81,8 @@ bs = a.bs or a.N
 def bits():
     with torch.no_grad():
         tot = 0.0
-        for i in range(0, a.N, 2048):
-            xb = X[i:i+2048]; lo = model(xb[:, :-1]).float()
+        for i in range(0, Xeval.shape[0], 2048):
+            xb = Xeval[i:i+2048]; lo = model(xb[:, :-1]).float()
             nll = F.cross_entropy(lo.reshape(-1, a.V), xb[:, 1:].reshape(-1), reduction='sum').item() / math.log(2)
             tot += xb[:, 1:].numel() * math.log2(a.V) - nll
         return tot
@@ -91,8 +99,10 @@ for step in range(start, a.steps):
         torch.save({'model': model.state_dict(), 'opts': [o.state_dict() for o in opts], 'scheds': [sc.state_dict() for sc in scheds],
                     'step': step, 'curve': curve, 'rng': torch.get_rng_state(), 'secs': time.time() - t0}, a.ckpt)
         print(f'checkpointed at step {step}', flush=True); raise SystemExit(3)
-    idx = torch.randint(0, a.N, (bs,)) if bs < a.N else torch.arange(a.N)
-    xb = X[idx]
+    if a.packed: xb = allwin[torch.randint(0, allwin.shape[0], (bs,))]
+    else:
+        idx = torch.randint(0, a.N, (bs,)) if bs < a.N else torch.arange(a.N)
+        xb = X[idx]
     def closure():
         opt.zero_grad(set_to_none=True); lo = model(xb[:, :-1])
         l = F.cross_entropy(lo.float().reshape(-1, a.V), xb[:, 1:].reshape(-1)); l.backward(); return l
@@ -101,7 +111,7 @@ for step in range(start, a.steps):
         loss = closure(); opt.step(); [sc.step() for sc in scheds]
     if step % ev == 0 or step == a.steps - 1:
         b = bits(); curve.append((step, b / P)); print(f'step {step} loss {loss.item():.4f} bpp {b/P:.3f} t {time.time()-t0:.0f}s', flush=True)
-B = bits(); H = a.N * (a.L - 1) * math.log2(a.V)
+B = bits(); H = Xeval.shape[0] * (Xeval.shape[1] - 1) * math.log2(a.V)
 out = dict(vars(a), P=P, mem_bits=B, H_bits=H, bpp=B / P, frac=B / H, secs=time.time() - t0, curve=curve,
            bpp_morris=(B + a.N * math.log2(a.V)) / P, P_untied=P + (a.V * a.d if a.tie else 0))
 print(json.dumps(out), flush=True)
