@@ -40,7 +40,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
       - uses: actions/download-artifact@v5
-        with: { name: state-1, path: state }
+        with: { name: state-2, path: state }
       - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
       - uses: actions/upload-artifact@v5
         with: { name: state-2, path: state/, retention-days: 30 }
@@ -142,3 +142,87 @@ jobs:
       - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
       - uses: actions/upload-artifact@v5
         with: { name: state-9, path: state/, retention-days: 30 }
+  s10:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: s9
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v5
+        with: { name: state-9, path: state }
+      - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
+      - uses: actions/upload-artifact@v5
+        with: { name: state-10, path: state/, retention-days: 30 }
+  s11:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: s10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v5
+        with: { name: state-10, path: state }
+      - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
+      - uses: actions/upload-artifact@v5
+        with: { name: state-11, path: state/, retention-days: 30 }
+  s12:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: s11
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v5
+        with: { name: state-11, path: state }
+      - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
+      - uses: actions/upload-artifact@v5
+        with: { name: state-12, path: state/, retention-days: 30 }
+  s13:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: s12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v5
+        with: { name: state-12, path: state }
+      - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
+      - uses: actions/upload-artifact@v5
+        with: { name: state-13, path: state/, retention-days: 30 }
+  s14:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: s13
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v5
+        with: { name: state-13, path: state }
+      - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
+      - uses: actions/upload-artifact@v5
+        with: { name: state-14, path: state/, retention-days: 30 }
+  s15:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: s14
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v5
+        with: { name: state-14, path: state }
+      - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
+      - uses: actions/upload-artifact@v5
+        with: { name: state-15, path: state/, retention-days: 30 }

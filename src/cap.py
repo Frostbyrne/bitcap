@@ -8,7 +8,7 @@ p.add_argument('--heads', type=int, default=4); p.add_argument('--N', type=int, 
 p.add_argument('--steps', type=int, default=3000); p.add_argument('--lr', type=float, default=3e-3)
 p.add_argument('--bs', type=int, default=0); p.add_argument('--seed', type=int, default=0)
 p.add_argument('--dtype', default='fp32'); p.add_argument('--wd', type=float, default=0.0)
-p.add_argument('--threads', type=int, default=2); p.add_argument('--opt', default='adam'); p.add_argument('--mlr', type=float, default=0.02); p.add_argument('--tie', type=int, default=0); p.add_argument('--save', default=''); p.add_argument('--ckpt', default=''); p.add_argument('--budget', type=float, default=0); p.add_argument('--eval_every', type=int, default=0)
+p.add_argument('--threads', type=int, default=2); p.add_argument('--opt', default='adam'); p.add_argument('--mlr', type=float, default=0.02); p.add_argument('--tie', type=int, default=0); p.add_argument('--init', default='torch'); p.add_argument('--save', default=''); p.add_argument('--ckpt', default=''); p.add_argument('--budget', type=float, default=0); p.add_argument('--eval_every', type=int, default=0)
 a = p.parse_args(); torch.set_num_threads(a.threads); torch.manual_seed(a.seed)
 g = torch.Generator().manual_seed(1000 + a.seed)
 X = torch.randint(0, a.V, (a.N, a.L), generator=g)
@@ -29,6 +29,11 @@ class GPT(nn.Module):
         for b in s.blocks: h = b(h, m)
         return s.head(s.lnf(h))
 model = GPT(a.V, a.L, a.d, a.layers, a.heads)
+if a.init == 'gpt2':  # HF GPT-2 init: N(0, 0.02) weights/embeddings, zero biases, residual out-projections scaled by 1/sqrt(2*layers)
+    for n_, q in model.named_parameters():
+        if n_.endswith('bias'): nn.init.zeros_(q)
+        elif 'ln' in n_: nn.init.ones_(q)
+        else: nn.init.normal_(q, 0, 0.02 / ((2 * a.layers) ** 0.5 if (n_.endswith('out_proj.weight') or n_.endswith('mlp.2.weight')) else 1))
 if a.tie: model.head.weight = model.tok.weight
 if a.dtype == 'bf16': model = model.to(torch.bfloat16)
 if a.dtype == 'fp64': model = model.to(torch.float64)
