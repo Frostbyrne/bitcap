@@ -13,8 +13,9 @@ written float64 verifier and changes one protocol choice at a time.
 
 1. **Morris et al. reproduce, as far as a CPU budget allows.** We trained their smallest model exactly
    (1 layer, d=32, V=2048, S=64, tied embeddings; P = 80,352, which matches their parameter formula). After
-   20k steps at batch 256, about 0.25% of their 10⁶ × 2048 sequence presentations, it stores **2.67·10⁵ bits =
-   3.32 bits/param**. That is 79% of their fp32 figure (3.39·10⁵ bits, 4.23 bits/param) and still rising.
+   20k steps at batch 256, about 0.25% of their 10⁶ × 2048 sequence presentations, it stores up to **2.97·10⁵ bits =
+   3.70 bits/param** (strict accounting, N = 4096–8192). Scored with the paper's accounting, the same checkpoint
+   gives 4.26, against their reported 4.23 (fp32).
 2. **On the same model and the same random data, ordinary protocol choices move the measured bits/param by
    −22% to +9% at V=128, and by up to −46% at the paper's own scale.** These choices are initialization (−22%), precision (pure bf16 −17%), training length (−12% at 5k, +9% at 80k steps),
    learning rate (−10%), tied-vs-untied output head and optimizer (Muon +4%). Seed-to-seed spread is ±3%. Most of these choices go unreported in the capacity
@@ -30,12 +31,13 @@ written float64 verifier and changes one protocol choice at a time.
      does, adds N·log₂V/P. That is +7.5% here, and it grows linearly with dataset size N. A "maximum over N"
      capacity under that accounting is therefore biased toward large N.
 5. **Capacity keeps creeping up with training budget, roughly logarithmically.** The values are 2.58 (5k steps),
-   2.93 (20k) and 3.16 (100k), and the curve has not saturated at 100k steps for a 6.4k-parameter model. The
-   apparent end-of-run plateaus are set by the learning-rate schedule annealing to zero.
+   2.93 (20k), 3.19 (80k) and 3.16 (100k), so growth is slowing and has nearly flattened by 80–100k steps for a
+   6.4k-parameter model. Within each run, the end-of-run plateau is set by the learning-rate schedule annealing to zero.
 
-None of this contradicts Morris et al. Their numbers sit where our budget curve points. It does mean that a
-single bits/param figure is only meaningful together with its protocol, and that cross-paper comparisons
-(3.6 vs 2 vs 0.5–1) mix protocols.
+Morris et al.'s reported numbers can be reproduced closely on CPU when their accounting is used. With the
+unpredictable first token excluded, the same models store measurably less: 3.70 rather than 4.26 bits/param at
+N=4096 on the smallest model, a 13% gap at that N, and the gap grows with N. More broadly, a single bits/param
+figure is only meaningful together with its protocol. Cross-paper comparisons (3.6 vs 2 vs 0.5–1) mix protocols.
 
 ![one factor at a time](results/factors_report.png)
 
