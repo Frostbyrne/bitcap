@@ -16,8 +16,8 @@ written float64 verifier and changes one protocol choice at a time.
    20k steps at batch 256, about 0.25% of their 10⁶ × 2048 sequence presentations, it stores **2.67·10⁵ bits =
    3.32 bits/param**. That is 79% of their fp32 figure (3.39·10⁵ bits, 4.23 bits/param) and still rising.
 2. **On the same model and the same random data, ordinary protocol choices move the measured bits/param by
-   −22% to +8%.** These choices are initialization, tied-vs-untied output head, optimizer, training length,
-   learning rate and precision. Seed-to-seed spread is ±3%. Most of these choices go unreported in the capacity
+   −22% to +9%.** These choices are initialization (−22%), precision (pure bf16 −17%), training length (−12% at 5k, +9% at 80k steps),
+   learning rate (−10%), tied-vs-untied output head and optimizer (Muon +4%). Seed-to-seed spread is ±3%. Most of these choices go unreported in the capacity
    literature.
 3. **"Bits per parameter" depends on what you count.**
    - Untying the output head stores 25% *more* bits in total but 5% *fewer* per parameter.
@@ -46,7 +46,10 @@ tied embeddings counted once, GPT-2 init N(0, 0.02), 20k steps, fp32. Each row c
 | PyTorch default init | 2.274 | -22.3% | 14516 |
 | untied output head | 2.773 | -5.2% | 23382 |
 | Muon instead of Adam | 3.045 | +4.1% | 19439 |
+| pure bf16 training | 2.429 | -17.0% | 15504 |
 | 5k steps (vs 20k) | 2.578 | -11.9% | 16458 |
+| 80k steps | 3.186 | +8.9% | 20339 |
+| lr 1e-3 (vs 3e-3) | 2.627 | -10.2% | 16771 |
 | 100k steps (Actions run) | 3.162 | +8.1% | 20183 |
 | Morris accounting, baseline | 3.144 | +7.5% |  |
 <!-- /FACTORS_TABLE -->
@@ -55,7 +58,7 @@ Earlier exploratory sweeps (untied head, PyTorch init; `results/s1–s3.jsonl`) 
 - **Muon vs Adam:** +7–10%.
 - **L-BFGS vs Adam:** ≈0.
 - **fp64 vs fp32:** ≈0.
-- **Pure-bf16 training (no fp32 master weights):** about −35%.
+- **Pure-bf16 training (no fp32 master weights):** about −35% (−17% in the controlled sweep).
 - **Vocabulary size at fixed width:** weak effect (2.1–2.4 bits/param for V = 32–512 at 10k steps, untied, PyTorch init).
 
 ## Reproduction of Morris et al., smallest model
@@ -94,7 +97,7 @@ bits from the saved checkpoints, and runs two controls:
 - **Fresh data:** the model on a newly drawn random dataset.
 - **Shuffled:** each training sequence's tokens shuffled.
 
-Both controls give strongly negative "memorization". Records are in `results/verification/`.
+Both controls give strongly negative "memorization". Records are in `results/verification/`. The one exception to ≤4·10⁻⁷ agreement is the pure-bf16 checkpoint (9·10⁻⁴), because the training code scores it with bf16 arithmetic while the verifier upcasts the same weights to float64.
 
 **Compute.** All runs are CPU only: GitHub Actions chains of ≤30-minute stages with bit-exact checkpoint/resume
 (`.github/workflows/chain.yml`, `src/chainjob.py`), plus a 2-core local budget (`src/localchain.sh`).
