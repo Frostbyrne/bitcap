@@ -1,0 +1,53 @@
+--V 2048 --L 64 --d 32 --layers 1 --bs 256 --steps 20000 --eval_every 1000 --N 1024 --lr 3e-3 --tie 1 --init torch
+step 0 loss 23.1773 bpp -17.947 t 3s
+step 1000 loss 7.3965 bpp 0.249 t 837s
+checkpointed at step 1599
+--V 2048 --L 64 --d 32 --layers 1 --bs 256 --steps 20000 --eval_every 1000 --N 1024 --lr 3e-3 --tie 1 --init torch
+resumed at step 1599
+step 2000 loss 6.7083 bpp 1.082 t 1676s
+step 3000 loss 6.4962 bpp 1.303 t 2540s
+checkpointed at step 3119
+--V 2048 --L 64 --d 32 --layers 1 --bs 256 --steps 20000 --eval_every 1000 --N 1024 --lr 3e-3 --tie 1 --init torch
+resumed at step 3119
+step 4000 loss 6.4055 bpp 1.394 t 3265s
+step 5000 loss 6.3339 bpp 1.460 t 3952s
+checkpointed at step 5014
+--V 2048 --L 64 --d 32 --layers 1 --bs 256 --steps 20000 --eval_every 1000 --N 1024 --lr 3e-3 --tie 1 --init torch
+resumed at step 5014
+step 6000 loss 6.2848 bpp 1.508 t 4680s
+checkpointed at step 6827
+--V 2048 --L 64 --d 32 --layers 1 --bs 256 --steps 20000 --eval_every 1000 --N 1024 --lr 3e-3 --tie 1 --init torch
+resumed at step 6827
+step 7000 loss 6.2250 bpp 1.549 t 5432s
+step 8000 loss 6.2370 bpp 1.574 t 6247s
+checkpointed at step 8441
+--V 2048 --L 64 --d 32 --layers 1 --bs 256 --steps 20000 --eval_every 1000 --N 1024 --lr 3e-3 --tie 1 --init torch
+resumed at step 8441
+step 9000 loss 6.2197 bpp 1.611 t 6907s
+step 10000 loss 6.1752 bpp 1.638 t 7450s
+checkpointed at step 10865
+--V 2048 --L 64 --d 32 --layers 1 --bs 256 --steps 20000 --eval_every 1000 --N 1024 --lr 3e-3 --tie 1 --init torch
+resumed at step 10865
+step 11000 loss 6.2134 bpp 1.671 t 8015s
+step 12000 loss 6.1323 bpp 1.702 t 8680s
+checkpointed at step 12851
+--V 2048 --L 64 --d 32 --layers 1 --bs 256 --steps 20000 --eval_every 1000 --N 1024 --lr 3e-3 --tie 1 --init torch
+resumed at step 12851
+step 13000 loss 6.1705 bpp 1.725 t 9371s
+step 14000 loss 6.0930 bpp 1.750 t 10198s
+checkpointed at step 14445
+--V 2048 --L 64 --d 32 --layers 1 --bs 256 --steps 20000 --eval_every 1000 --N 1024 --lr 3e-3 --tie 1 --init torch
+resumed at step 14445
+step 15000 loss 6.0886 bpp 1.773 t 11060s
+checkpointed at step 15930
+--V 2048 --L 64 --d 32 --layers 1 --bs 256 --steps 20000 --eval_every 1000 --N 1024 --lr 3e-3 --tie 1 --init torch
+resumed at step 15930
+step 16000 loss 6.0968 bpp 1.788 t 11922s
+step 17000 loss 6.1344 bpp 1.802 t 12465s
+step 18000 loss 6.0565 bpp 1.809 t 13010s
+checkpointed at step 18355
+--V 2048 --L 64 --d 32 --layers 1 --bs 256 --steps 20000 --eval_every 1000 --N 1024 --lr 3e-3 --tie 1 --init torch
+resumed at step 18355
+step 19000 loss 6.0710 bpp 1.813 t 13767s
+step 19999 loss 6.0797 bpp 1.814 t 14437s
+{"V": 2048, "L": 64, "d": 32, "layers": 1, "heads": 4, "N": 1024, "steps": 20000, "lr": 0.003, "bs": 256, "seed": 0, "dtype": "fp32", "wd": 0.0, "threads": 1, "opt": "adam", "mlr": 0.02, "tie": 1, "init": "torch", "save": "state/c0.pt", "ckpt": "state/c0.ckpt", "budget": 1319.9531600475311, "eval_every": 1000, "P": 80352, "mem_bits": 145742.51561336115, "H_bits": 709632.0, "bpp": 1.8138007219902572, "frac": 0.2053775979850981, "secs": 14438.011263847351, "curve": [[0, -17.946739384515045], [1000, 0.24945818538515752], [2000, 1.0820781976562193], [3000, 1.302746355393495], [4000, 1.393603806577516], [5000, 1.4603430628454912], [6000, 1.508150223432247], [7000, 1.5494976241476899], [8000, 1.5742066404955515], [9000, 1.6112297669707236], [10000, 1.6378548851131245], [11000, 1.6706788590757544], [12000, 1.701781427385191], [13000, 1.725493397499115], [14000, 1.7495330406578455], [15000, 1.773354983232012], [16000, 1.7884195270333587], [17000, 1.8018950810009924], [18000, 1.8092447200659048], [19000, 1.8129512408432786], [19999, 1.8138007219902572]], "bpp_morris": 1.953983915936892, "P_untied": 145888}

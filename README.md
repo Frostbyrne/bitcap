@@ -16,7 +16,7 @@ written float64 verifier and changes one protocol choice at a time.
    20k steps at batch 256, about 0.25% of their 10⁶ × 2048 sequence presentations, it stores **2.67·10⁵ bits =
    3.32 bits/param**. That is 79% of their fp32 figure (3.39·10⁵ bits, 4.23 bits/param) and still rising.
 2. **On the same model and the same random data, ordinary protocol choices move the measured bits/param by
-   −22% to +9%.** These choices are initialization (−22%), precision (pure bf16 −17%), training length (−12% at 5k, +9% at 80k steps),
+   −22% to +9% at V=128, and by up to −46% at the paper's own scale.** These choices are initialization (−22%), precision (pure bf16 −17%), training length (−12% at 5k, +9% at 80k steps),
    learning rate (−10%), tied-vs-untied output head and optimizer (Muon +4%). Seed-to-seed spread is ±3%. Most of these choices go unreported in the capacity
    literature.
 3. **"Bits per parameter" depends on what you count.**
@@ -75,6 +75,25 @@ Earlier exploratory sweeps (untied head, PyTorch init; `results/s1–s3.jsonl`) 
 Paper (Table 1, same architecture): 3.39·10⁵ bits fp32 (4.23 bits/param) and 3.16·10⁵ bf16 (3.93), after 10⁶
 steps at batch 2048. All four of our checkpoints were re-scored by the independent verifier, with agreement
 ≤ 2·10⁻⁷ relative. See `results/verification/repro.jsonl`.
+
+## The same factors at the reproduction scale
+
+Model: Morris et al.'s smallest configuration (1 layer, d=32, V=2048, S=64), N=1024, 20k steps, batch 256,
+Adam lr 3e-3. Each row changes one thing from the tied, GPT-2-init baseline. All rows were re-scored by the
+independent verifier (agreement ≤ 2·10⁻⁷).
+
+| condition | P | bits/param | vs baseline | memorized bits |
+|---|---|---|---|---|
+| baseline, seeds 0 and 1 | 80,352 | 3.319 / 3.418 (mean 3.37) | — | 266,727 / 274,643 |
+| PyTorch default init (N(0,1) tied embeddings) | 80,352 | 1.814 | −46% | 145,742 |
+| untied output head | 145,888 | 2.977 | −12% per param | 434,309 (+60% total bits) |
+| Muon instead of Adam | 80,352 | 3.216 | −5% | 258,441 |
+
+At the paper's scale the initialization effect roughly doubles to −46%. Untying the head changes
+"bits per parameter" and "bits stored" in opposite directions: −12% and +60%. Muon's small gain at V=128 does not
+carry over at this scale (single seed).
+
+![reproduction-scale factors](results/repro_factors_report.png)
 
 ## Training budget
 
