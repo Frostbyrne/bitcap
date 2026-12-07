@@ -8,7 +8,7 @@ p.add_argument('--heads', type=int, default=4); p.add_argument('--N', type=int, 
 p.add_argument('--steps', type=int, default=3000); p.add_argument('--lr', type=float, default=3e-3)
 p.add_argument('--bs', type=int, default=0); p.add_argument('--seed', type=int, default=0)
 p.add_argument('--dtype', default='fp32'); p.add_argument('--wd', type=float, default=0.0)
-p.add_argument('--threads', type=int, default=2); p.add_argument('--opt', default='adam'); p.add_argument('--mlr', type=float, default=0.02); p.add_argument('--tie', type=int, default=0); p.add_argument('--save', default='')
+p.add_argument('--threads', type=int, default=2); p.add_argument('--opt', default='adam'); p.add_argument('--mlr', type=float, default=0.02); p.add_argument('--tie', type=int, default=0); p.add_argument('--save', default=''); p.add_argument('--ckpt', default=''); p.add_argument('--budget', type=float, default=0); p.add_argument('--eval_every', type=int, default=0)
 a = p.parse_args(); torch.set_num_threads(a.threads); torch.manual_seed(a.seed)
 g = torch.Generator().manual_seed(1000 + a.seed)
 X = torch.randint(0, a.V, (a.N, a.L), generator=g)
@@ -73,8 +73,19 @@ def bits():
             nll = F.cross_entropy(lo.reshape(-1, a.V), xb[:, 1:].reshape(-1), reduction='sum').item() / math.log(2)
             tot += xb[:, 1:].numel() * math.log2(a.V) - nll
         return tot
-t0 = time.time(); curve = []
-for step in range(a.steps):
+t0 = time.time(); curve = []; start = 0
+import os
+if a.ckpt and os.path.exists(a.ckpt):
+    ck = torch.load(a.ckpt, weights_only=False)
+    model.load_state_dict(ck['model']); [o.load_state_dict(st) for o, st in zip(opts, ck['opts'])]
+    [sc.load_state_dict(st) for sc, st in zip(scheds, ck['scheds'])]; start = ck['step']; curve = ck['curve']; torch.set_rng_state(ck['rng'])
+    t0 -= ck['secs']; print(f'resumed at step {start}', flush=True)
+ev = a.eval_every or max(1, a.steps // 20)
+for step in range(start, a.steps):
+    if a.budget and time.time() - t0 - (ck['secs'] if start else 0) > a.budget:
+        torch.save({'model': model.state_dict(), 'opts': [o.state_dict() for o in opts], 'scheds': [sc.state_dict() for sc in scheds],
+                    'step': step, 'curve': curve, 'rng': torch.get_rng_state(), 'secs': time.time() - t0}, a.ckpt)
+        print(f'checkpointed at step {step}', flush=True); raise SystemExit(3)
     idx = torch.randint(0, a.N, (bs,)) if bs < a.N else torch.arange(a.N)
     xb = X[idx]
     def closure():
@@ -83,7 +94,7 @@ for step in range(a.steps):
     if a.opt == 'lbfgs': loss = opts[0].step(closure)
     else:
         loss = closure(); opt.step(); [sc.step() for sc in scheds]
-    if step % max(1, a.steps // 20) == 0 or step == a.steps - 1:
+    if step % ev == 0 or step == a.steps - 1:
         b = bits(); curve.append((step, b / P)); print(f'step {step} loss {loss.item():.4f} bpp {b/P:.3f} t {time.time()-t0:.0f}s', flush=True)
 B = bits(); H = a.N * (a.L - 1) * math.log2(a.V)
 out = dict(vars(a), P=P, mem_bits=B, H_bits=H, bpp=B / P, frac=B / H, secs=time.time() - t0, curve=curve)

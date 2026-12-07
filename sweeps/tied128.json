@@ -1,0 +1,8 @@
+{
+ "configs": [
+  "--V 128 --L 64 --layers 1 --tie 1 --bs 128 --steps 40000 --lr 3e-3 --d 16 --N 152 --opt adam",
+  "--V 128 --L 64 --layers 1 --tie 1 --bs 128 --steps 40000 --lr 3e-3 --d 16 --N 152 --opt muon --mlr 0.05",
+  "--V 128 --L 64 --layers 1 --tie 1 --bs 128 --steps 40000 --lr 3e-3 --d 32 --N 417 --opt adam",
+  "--V 128 --L 64 --layers 1 --tie 1 --bs 128 --steps 40000 --lr 3e-3 --d 32 --N 417 --opt muon --mlr 0.05"
+ ]
+}

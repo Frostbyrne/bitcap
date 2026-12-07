@@ -1,0 +1,144 @@
+name: chain
+on:
+  workflow_dispatch:
+    inputs:
+      sweep:
+        required: true
+jobs:
+  s0:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
+      - uses: actions/upload-artifact@v5
+        with: { name: state-0, path: state/, retention-days: 30 }
+  s1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: s0
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v5
+        with: { name: state-0, path: state }
+      - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
+      - uses: actions/upload-artifact@v5
+        with: { name: state-1, path: state/, retention-days: 30 }
+  s2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: s1
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v5
+        with: { name: state-1, path: state }
+      - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
+      - uses: actions/upload-artifact@v5
+        with: { name: state-2, path: state/, retention-days: 30 }
+  s3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: s2
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v5
+        with: { name: state-2, path: state }
+      - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
+      - uses: actions/upload-artifact@v5
+        with: { name: state-3, path: state/, retention-days: 30 }
+  s4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: s3
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v5
+        with: { name: state-3, path: state }
+      - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
+      - uses: actions/upload-artifact@v5
+        with: { name: state-4, path: state/, retention-days: 30 }
+  s5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: s4
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v5
+        with: { name: state-4, path: state }
+      - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
+      - uses: actions/upload-artifact@v5
+        with: { name: state-5, path: state/, retention-days: 30 }
+  s6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: s5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v5
+        with: { name: state-5, path: state }
+      - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
+      - uses: actions/upload-artifact@v5
+        with: { name: state-6, path: state/, retention-days: 30 }
+  s7:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: s6
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v5
+        with: { name: state-6, path: state }
+      - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
+      - uses: actions/upload-artifact@v5
+        with: { name: state-7, path: state/, retention-days: 30 }
+  s8:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: s7
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v5
+        with: { name: state-7, path: state }
+      - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
+      - uses: actions/upload-artifact@v5
+        with: { name: state-8, path: state/, retention-days: 30 }
+  s9:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: s8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v5
+        with: { name: state-8, path: state }
+      - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
+      - uses: actions/upload-artifact@v5
+        with: { name: state-9, path: state/, retention-days: 30 }
