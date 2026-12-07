@@ -1,40 +1,24 @@
 {
  "jobs": [
   [
-   "--V 128 --L 64 --d 16 --layers 1 --N 152 --bs 128 --steps 10000 --opt adam --lr 3e-3",
-   "--V 128 --L 64 --d 16 --layers 1 --N 152 --bs 128 --steps 10000 --opt muon --lr 3e-3 --mlr 0.02"
+   "--V 128 --L 64 --d 16 --layers 1 --N 152 --bs 128 --steps 40000 --opt adam --lr 3e-3",
+   "--V 128 --L 64 --d 16 --layers 1 --N 152 --bs 128 --steps 160000 --opt adam --lr 3e-3",
+   "--V 128 --L 64 --d 16 --layers 1 --N 152 --bs 128 --steps 40000 --opt muon --lr 3e-3 --mlr 0.02",
+   "--V 128 --L 64 --d 16 --layers 1 --N 152 --bs 128 --steps 40000 --opt muon --lr 3e-3 --mlr 0.05"
   ],
   [
-   "--V 128 --L 64 --d 16 --layers 1 --N 152 --bs 128 --steps 10000 --opt muon --lr 3e-3 --mlr 0.05",
-   "--V 128 --L 64 --d 16 --layers 1 --N 152 --bs 128 --steps 10000 --opt sgd --lr 0.3"
+   "--V 128 --L 64 --d 16 --layers 1 --N 152 --bs 128 --steps 160000 --opt muon --lr 3e-3 --mlr 0.02",
+   "--V 128 --L 64 --d 16 --layers 1 --N 152 --bs 0 --steps 2000 --opt lbfgs",
+   "--V 128 --L 64 --d 16 --layers 1 --N 152 --bs 128 --steps 40000 --opt adam --lr 3e-3 --dtype fp64",
+   "--V 128 --L 64 --d 16 --layers 1 --N 152 --bs 128 --steps 160000 --opt adam --lr 1e-3"
   ],
   [
-   "--V 128 --L 64 --d 16 --layers 1 --N 152 --bs 0 --steps 1000 --opt lbfgs",
-   "--V 128 --L 64 --d 16 --layers 1 --N 152 --bs 128 --steps 10000 --opt adam --lr 3e-3 --dtype fp64"
-  ],
-  [
-   "--V 128 --L 64 --d 32 --layers 1 --N 417 --bs 128 --steps 10000 --opt adam --lr 3e-3",
-   "--V 128 --L 64 --d 32 --layers 1 --N 417 --bs 128 --steps 10000 --opt muon --lr 3e-3 --mlr 0.02"
-  ],
-  [
-   "--V 128 --L 64 --d 32 --layers 1 --N 417 --bs 128 --steps 10000 --opt muon --lr 3e-3 --mlr 0.05",
-   "--V 128 --L 64 --d 32 --layers 1 --N 417 --bs 128 --steps 10000 --opt sgd --lr 0.3"
-  ],
-  [
-   "--V 128 --L 64 --d 32 --layers 1 --N 417 --bs 0 --steps 1000 --opt lbfgs",
-   "--V 128 --L 64 --d 32 --layers 1 --N 417 --bs 128 --steps 10000 --opt adam --lr 3e-3 --dtype fp64"
-  ],
-  [
-   "--V 128 --L 64 --d 32 --layers 2 --N 647 --bs 128 --steps 10000 --opt adam --lr 3e-3",
-   "--V 128 --L 64 --d 32 --layers 2 --N 647 --bs 128 --steps 10000 --opt muon --lr 3e-3 --mlr 0.02"
-  ],
-  [
-   "--V 128 --L 64 --d 32 --layers 2 --N 647 --bs 128 --steps 10000 --opt muon --lr 3e-3 --mlr 0.05",
-   "--V 128 --L 64 --d 32 --layers 2 --N 647 --bs 128 --steps 10000 --opt sgd --lr 0.3"
-  ],
-  [
-   "--V 128 --L 64 --d 32 --layers 2 --N 647 --bs 0 --steps 1000 --opt lbfgs",
-   "--V 128 --L 64 --d 32 --layers 2 --N 647 --bs 128 --steps 10000 --opt adam --lr 3e-3 --dtype fp64"
+   "--V 128 --L 64 --d 32 --layers 1 --N 417 --bs 128 --steps 40000 --opt adam --lr 3e-3",
+   "--V 128 --L 64 --d 32 --layers 1 --N 417 --bs 128 --steps 40000 --opt muon --lr 3e-3 --mlr 0.02",
+   "--V 128 --L 64 --d 32 --layers 1 --N 417 --bs 128 --steps 40000 --opt muon --lr 3e-3 --mlr 0.05",
+   "--V 128 --L 64 --d 32 --layers 1 --N 417 --bs 0 --steps 1000 --opt lbfgs"
   ]
- ]
+ ],
+ "par": 4,
+ "threads": 1
 }
