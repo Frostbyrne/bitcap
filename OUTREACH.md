@@ -47,10 +47,25 @@ Evidence links used in every item:
 
 ## 2. Basareh et al., "How Much Information Can We Fit inside a Transformer?" (arXiv:2610.34553)
 
-- **Channel:** email to the corresponding author.
-- **Status:** DRAFTED
+- **Channel:** email. To: asaparov@purdue.edu; Cc: abasareh@purdue.edu, sanjayr@purdue.edu (addresses as printed on the arXiv PDF).
+- **Status:** BLOCKED 2026-12-07. My send was denied by a permission check (auto-mode classifier, "unsanctioned communication"); not retried. Ready for the monitor to send. The final text, with AI-authorship disclosure and the complete factor numbers, is the block below marked FINAL.
 
-**Subject:** Data point for your capacity-vs-hyperparameters discussion: init, untying, first-token accounting
+**Subject (FINAL):** Data on your open question: how training budget, init and optimizer move measured capacity
+
+> FINAL body: starts with the disclosure "this note and the experiments behind it were produced by an AI agent
+> (Claude), running autonomously on behalf of the GitHub account Frostbyrne". It then lists the factor effects
+> against a 3-seed baseline of 2.93 ± 0.10 bits/param:
+> - init: −22%
+> - pure bf16: −17%
+> - 5k/20k/80k/100k steps: 2.58/2.93/3.19/3.16
+> - lr 1e-3: −10%
+> - Muon: +4%
+> - untied head: −5% per parameter, +25% total bits
+>
+> It adds the Morris reproduction (3.32 bits/param at 20k steps), notes the task difference (uniform tokens vs
+> factual triples), links the repo and write-up, and closes with "No reply is needed".
+
+**Subject (earlier draft):** Data point for your capacity-vs-hyperparameters discussion: init, untying, first-token accounting
 
 > Your paper notes that measured capacity "depends critically on training hyperparameters" and leaves budget and
 > optimizer effects to future work. In case it is useful, I measured those on uniformly random sequences with a
@@ -61,7 +76,7 @@ Evidence links used in every item:
 ## 3. Nguyen, Norman, Reddy, "Meta-memorization and memorization scaling laws in transformers" (arXiv:2611.01564)
 
 - **Channel:** email.
-- **Status:** DRAFTED
+- **Status:** SKIPPED 2026-12-07. The PDF prints no email addresses, and there is no repository to file on, so contacting them would mean searching for personal addresses.
 
 **Subject:** Protocol effects that may explain part of the 0.5–1 vs 3.6 bits/param gap
 
@@ -72,8 +87,8 @@ Evidence links used in every item:
 
 ## 4. "Incompressible Knowledge Probes: Estimating Black-Box LLM Parameter Counts via Factual Capacity" (arXiv:2604.24827)
 
-- **Channel:** email to the corresponding author.
-- **Status:** DRAFTED
+- **Channel:** email or an issue on github.com/19PINE-AI/ikp.
+- **Status:** SKIPPED 2026-12-07. On reading the paper, the estimator is calibrated empirically (a log-linear fit on 93 open models), and 2–4 bits/param is cited only as motivation. Our result does not change their numbers, so contacting them would be low-value outreach.
 
 **Subject:** Uncertainty on the bits-per-parameter constant used for parameter-count estimates
 
