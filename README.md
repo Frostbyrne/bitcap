@@ -34,6 +34,34 @@ single bits/param figure is only meaningful together with its protocol, and that
 
 ![one factor at a time](results/factors_report.png)
 
+## Morris et al.'s reported memorization exceeds the information-theoretic maximum at short sequence lengths
+
+Table 2 (left) of arXiv:2505.24832v3 (`analysis/table02_memorization_pred.tex`, copied from the paper's source)
+reports *measured* memorization for a 2-layer, d=128 model trained on N=4096 uniformly random sequences of
+length S, with V=2048. When the first token of a sequence has no context, a model can store at most:
+
+- log₂V bits for each of the S−1 tokens that have a context;
+- for the first token, only what the empirical first-token distribution of the training set saves over uniform.
+  Computed exactly, that is 0.41 bits per sequence here.
+
+So mem ≤ N·(S−1)·log₂V + 0.41·N. `analysis/morris_table2_bound.py` compares this ceiling with the reported values:
+
+| S | reported "Memorized" | maximum possible | reported / max |
+|---|---|---|---|
+| 4 | 1.73·10⁵ | 1.368·10⁵ | **1.26** |
+| 8 | 3.54·10⁵ | 3.171·10⁵ | **1.12** |
+| 16 | 7.15·10⁵ | 6.775·10⁵ | **1.055** |
+| 32 | 1.44·10⁶ | 1.398·10⁶ | **1.03** |
+| 64 | 2.29·10⁶ | 2.84·10⁶ | 0.81 |
+
+The excess shrinks like 1/S and matches N·log₂V within a few percent. So the reported numbers are consistent
+with the paper's stated formula H(X) = N·S·log₂V being used as the uniform code length, with the
+unpredictable first token of every sequence counted as memorized. In the capacity regime the credit adds
+N·log₂V/P bits per parameter: about 2% for the Table 2 model at N=4096. It is potentially much larger for the
+smallest Table 1 models if their capacity maximum occurred at large N, because the credit grows linearly in N.
+The paper does not state its N grid. `results/nsweep*` measures the size of this effect directly on the smallest
+model.
+
 ## One factor at a time
 
 Setup: 1 layer, d=16, V=128, L=64, N=200 random sequences, batch 128, Adam lr 3e-3 with one-cycle schedule,

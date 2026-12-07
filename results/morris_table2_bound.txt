@@ -1,0 +1,15 @@
+S sweep (V=2048, N=4096): S | reported | max possible (no first-token credit) | reported/max
+   4 | 1.73e+05 | 1.368e+05 | 1.264 EXCEEDS
+   8 | 3.54e+05 | 3.171e+05 | 1.116 EXCEEDS
+  16 | 7.15e+05 | 6.775e+05 | 1.055 EXCEEDS
+  32 | 1.44e+06 | 1.398e+06 | 1.030 EXCEEDS
+  64 | 2.29e+06 | 2.84e+06 | 0.806 
+ 128 | 2.36e+06 | 5.724e+06 | 0.412 
+ 256 | 2.44e+06 | 1.149e+07 | 0.212 
+(first-token empirical-distribution bonus at V=2048, N=4096: 1680 bits = 0.41 bits/seq)
+V sweep (S=64, N=4096): V | reported | max possible | reported/max
+  128 | 1.49e+06 | 1.806e+06 | 0.825 
+  512 | 1.71e+06 | 2.323e+06 | 0.736 
+ 1024 | 1.95e+06 | 2.581e+06 | 0.755 
+ 2048 | 2.39e+06 | 2.84e+06 | 0.841 
+ 4096 | 3.13e+06 | 3.1e+06 | 1.010 EXCEEDS
