@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use these measurements or code, please cite this repository."
+title: "bitcap: is the bits-per-parameter memorization capacity of transformers a constant?"
+type: software
+authors:
+  - name: "Frostbyrne"
+repository-code: "https://github.com/Frostbyrne/bitcap"
+license: MIT
+date-released: 2026-12-07
+keywords: [memorization, capacity, transformers, language models, bits per parameter]
+references:
+  - type: article
+    title: "How much do language models memorize?"
+    authors: [{family-names: Morris}, {name: "et al."}]
+    identifiers: [{type: other, value: "arXiv:2505.24832"}]
