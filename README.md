@@ -62,6 +62,22 @@ smallest Table 1 models if their capacity maximum occurred at large N, because t
 The paper does not state its N grid. `results/nsweep*` measures the size of this effect directly on the smallest
 model.
 
+An adversarial review (a separate agent asked to refute this; it checked the full LaTeX source) found no
+alternative explanation:
+- **N is constant:** N=4096 is fixed for all rows (main.tex L334).
+- **Columns are as labelled:** "Memorized" is the measurement and "Expected" the prediction (L329–334). Swapping
+  them would make the excess larger.
+- **Units:** nats would make it larger too.
+- **Seeds:** averaging over seeds cannot raise values above the bound.
+- **BOS token:** a BOS token cannot predict an independent first token.
+
+The only loophole is that training and evaluation might have used a single fixed-order packed stream, where each
+sequence's first token has the previous sequence as context. The paper never says so, and its per-sequence
+framing (L161, L273) argues against it. Only the authors' code can rule it out.
+
+Side note from the same review: at S = 64, 128 and 256 the "Expected" column equals ≈3.54 × Params, not the stated
+α = 3.642 × Params.
+
 ## One factor at a time
 
 Setup: 1 layer, d=16, V=128, L=64, N=200 random sequences, batch 128, Adam lr 3e-3 with one-cycle schedule,

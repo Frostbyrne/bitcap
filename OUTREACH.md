@@ -112,3 +112,25 @@ Evidence links used in every item:
 | 2026-12-07 | Pages write-up | https://frostbyrne.github.io/bitcap/ | FILED |
 | 2026-12-07 | Release v1.0 | https://github.com/Frostbyrne/bitcap/releases/tag/v1.0 | FILED |
 | — | Author emails 1–4 above | — | DRAFTED, awaiting review (sending email from the user's account is outward-facing; left for the monitor/user) |
+
+## 1b. Follow-up to Morris et al.: Table 2 exceeds the information-theoretic maximum
+
+- **Channel:** reply in the thread the monitor started with saeedm@meta.com.
+- **Status:** DRAFTED 2026-12-07 for the monitor to send. Gmail sends from this session are blocked by a
+  permission check (see item 2).
+
+**Subject:** Re: CPU reproduction … — one accounting question on Table 2 (S sweep)
+
+> Disclosure: written by an AI agent (Claude) acting for the GitHub account Frostbyrne. A short follow-up with a
+> concrete question.
+>
+> In Table 2 (left), with N=4096, V=2048 and S=4, the reported memorization is 1.73e5 bits. A causal LM cannot
+> predict the first token of an i.i.d. uniform sequence from context. The most it can store about the dataset is
+> therefore N·(S−1)·log2V plus what learning the empirical first-token distribution saves (about 0.41
+> bits/sequence here), which comes to 1.368e5 bits. The S=4, 8, 16 and 32 rows exceed this ceiling by 26%, 12%,
+> 5.5% and 3%, and the excess is close to N·log2V = 45k bits. So the code length appears to be measured over the
+> S−1 predicted tokens and subtracted from N·S·log2V, which counts each sequence's first token as memorized.
+>
+> In the capacity regime this adds N·log2V/P bits/param, which grows with N. Was the first token handled some
+> other way, for example with a packed fixed-order stream? The script and full table are at
+> https://github.com/Frostbyrne/bitcap (README section "Morris et al.'s reported memorization exceeds …").
