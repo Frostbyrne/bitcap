@@ -1,0 +1,40 @@
+\begin{table*}[t]
+    \small
+    \begin{minipage}{0.4\textwidth}
+    \centering
+    \begin{tabular}{rrrrr}
+        \toprule
+        $S$ & Params. & Memorized & Expected & Error \\
+        \midrule
+         4   & $6.59 \times 10^5$ & $1.73 \times 10^5$  & $1.80 \times 10^5$  & 4.19 \\
+         8   & $6.60 \times 10^5$ & $3.54 \times 10^5$  & $3.60 \times 10^5$  & 1.80 \\
+         16  & $6.61 \times 10^5$ & $7.15 \times 10^5$  & $7.21 \times 10^5$  & 0.84 \\
+         32  & $6.63 \times 10^5$ & $1.44 \times 10^6$ & $1.44 \times 10^6$ & 0.41 \\
+         64  & $6.67 \times 10^5$ & $2.29 \times 10^6$ & $2.36 \times 10^6$ & 2.97 \\
+         128 & $6.75 \times 10^5$ & $2.36 \times 10^6$ & $2.39 \times 10^6$ & 1.24 \\
+         256 & $6.92 \times 10^5$ & $2.44 \times 10^6$ & $2.45 \times 10^6$ & 0.44 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Model capacity estimates across sequence length $S$, along with error (\%).}
+    \label{tab:seq-len-estimates}
+    \end{minipage}
+    \hspace{1.6cm}
+    % \hfill
+    \begin{minipage}{0.4\textwidth}
+    \centering
+    \begin{tabular}{rrrrr}
+        \toprule
+        $V$ & Params. & Memorized & Expected & Error \\
+        \midrule
+        128 & $4.21 \times 10^5$ & $1.49 \times 10^6$ & $1.49 \times 10^6$ & 0.36 \\
+        512 & $4.71 \times 10^5$ & $1.71 \times 10^6$ & $1.67 \times 10^6$ & 2.78 \\
+        1024 & $5.36 \times 10^5$ & $1.95 \times 10^6$ & $1.90 \times 10^6$ & 2.70 \\
+        2048 & $6.67 \times 10^5$ & $2.39 \times 10^6$ & $2.36 \times 10^6$ & 1.11 \\
+        4096 & $9.29 \times 10^5$ & $3.13 \times 10^6$ & $3.15 \times 10^6$ & 0.47 \\
+        \bottomrule
+
+    \end{tabular}
+    \caption{Model capacity estimates across vocab size $V$, along with error (\%).}
+    \label{tab:vocab-size-estimates}
+    \end{minipage}
+\end{table*}
