@@ -5,6 +5,9 @@ Written from the spec only (does not read or import src/cap.py).
 Re-implements the GPT-2-style pre-LN forward pass with plain tensor ops in
 float64, recomputes parameter counts, NLL, mem_bits and bpp, compares them to
 the checkpoint's stored 'result', and runs two sanity controls.
+Checkpoints with args['packed']==1 are evaluated on N-1 aligned (L+1)-token
+windows of the concatenated stream; control (b) then shuffles sequence ORDER and
+the within-sequence vs cross-boundary memorization split is reported.
 
 Usage:
     nice -n 19 /home/frost/bitcap/.venv/bin/python /home/frost/bitcap/verify/verify.py CKPT [CKPT ...]
@@ -110,6 +113,57 @@ def mem_stats(nll_seq, N, L, V):
     }
 
 
+def packed_windows(X):
+    """packed=1: concatenate the N rows in order and cut N-1 aligned windows of L+1 tokens."""
+    N, L = X.shape
+    s = X.reshape(-1)
+    idx = torch.arange(N - 1).unsqueeze(1) * L + torch.arange(L + 1).unsqueeze(0)
+    return s[idx]  # [N-1, L+1]
+
+
+def per_target_nll_bits(S, args, W, chunk):
+    """W: [M, T+1] windows -> float64 [M, T] per-target NLL in bits (input W[:, :-1], targets W[:, 1:])."""
+    out = []
+    with torch.no_grad():
+        for s in range(0, W.shape[0], chunk):
+            wb = W[s:s + chunk]
+            logits = forward(S, args, wb[:, :-1])
+            logp = logits - torch.logsumexp(logits, -1, keepdim=True)
+            out.append(-logp.gather(-1, wb[:, 1:].unsqueeze(-1)).squeeze(-1) / LN2)
+    return torch.cat(out)
+
+
+def packed_stats(nll_tgt, N, L, V):
+    """nll_tgt: [N-1, L] bits. Same fields as mem_stats, plus the within/cross-boundary split.
+    Cross-boundary target = last target of each window (first token of sequence j+1)."""
+    log2V = math.log2(V)
+    M = N - 1
+    nll = float(nll_tgt.sum())
+    H = M * L * log2V
+    per_win_mem = L * log2V - nll_tgt.sum(-1)
+    mem_tgt = log2V - nll_tgt
+    within, cross = mem_tgt[:, :-1], mem_tgt[:, -1]
+    return {
+        "NLL_bits": nll,
+        "H_bits": H,
+        "mem_bits": H - nll,
+        "mem_bits_clamped_per_seq": float(per_win_mem.clamp_min(0).sum()),
+        # Morris-style: entropy of the whole N*L-token stream minus NLL (first token is never a target)
+        "mem_S_morris": N * L * log2V - nll,
+        "bits_per_token_nll": nll / (M * L),
+        "split": {
+            "within_mem_bits": float(within.sum()),
+            "within_n_targets": within.numel(),
+            "within_mem_bits_per_target": float(within.mean()),
+            "within_H_bits": within.numel() * log2V,
+            "cross_mem_bits": float(cross.sum()),
+            "cross_n_targets": cross.numel(),
+            "cross_mem_bits_per_target": float(cross.mean()),
+            "cross_H_bits": cross.numel() * log2V,
+        },
+    }
+
+
 def count_params(state, args):
     L_ = args["layers"]
     expected = set(KNOWN_TOP)
@@ -170,6 +224,8 @@ def verify(path, opt):
     S = {k: v.detach().to(DT) for k, v in state.items() if v.is_floating_point()}
 
     X = torch.randint(0, V, (N, L), generator=torch.Generator().manual_seed(seed))
+    if int(args.get("packed", 0) or 0) == 1:
+        return verify_packed(path, opt, args, S, X, seed, res, pc, notes)
     main = mem_stats(per_seq_nll_bits(S, args, X, opt.chunk), N, L, V)
 
     # control (a): fresh random data with a different seed
@@ -207,6 +263,52 @@ def verify(path, opt):
         "notes": notes,
     }
     return out
+
+
+def verify_packed(path, opt, args, S, X, seed, res, pc, notes):
+    V, L, N = args["V"], args["L"], args["N"]
+    if S["pos.weight"].shape[0] < L:
+        raise SystemExit(f"{path}: pos.weight has {S['pos.weight'].shape[0]} rows < L={L}")
+    main = packed_stats(per_target_nll_bits(S, args, packed_windows(X), opt.chunk), N, L, V)
+
+    # control (a): fresh stream from data_seed + offset, same window construction
+    fseed = seed + opt.fresh_seed_offset
+    Xf = torch.randint(0, V, (N, L), generator=torch.Generator().manual_seed(fseed))
+    fresh = packed_stats(per_target_nll_bits(S, args, packed_windows(Xf), opt.chunk), N, L, V)
+    fresh["seed"] = fseed
+    fresh["frac_rows_identical_to_train"] = float((Xf == X).all(1).float().mean())
+
+    # control (b): shuffle the ORDER of the N sequences before concatenating
+    g = torch.Generator().manual_seed(opt.shuffle_seed)
+    perm = torch.randperm(N, generator=g)
+    Xs = X[perm]
+    shuf = packed_stats(per_target_nll_bits(S, args, packed_windows(Xs), opt.chunk), N, L, V)
+    shuf["frac_sequences_in_original_slot"] = float((perm == torch.arange(N)).float().mean())
+    # fraction of the N-1 adjacent pairs (a, b) in the shuffled stream that were also adjacent in the original
+    shuf["frac_adjacent_pairs_preserved"] = float(((perm[1:] - perm[:-1]) == 1).float().mean())
+
+    P = pc["P"]
+    return {
+        "ckpt": path,
+        "packed": True,
+        "args": {k: args.get(k) for k in ("V", "L", "d", "layers", "heads", "N", "seed", "tie", "dtype", "steps", "packed")},
+        "data_seed": seed,
+        **{k: pc[k] for k in ("P", "P_untied", "P_nonembedding")},
+        **main,
+        "bpp": main["mem_bits"] / P,
+        "bpp_clamped": main["mem_bits_clamped_per_seq"] / P,
+        "bpp_morris": main["mem_S_morris"] / P,
+        "compare": {
+            "P": cmp(P, res.get("P")),
+            "mem_bits": cmp(main["mem_bits"], res.get("mem_bits")),
+            "H_bits": cmp(main["H_bits"], res.get("H_bits")),
+            "bpp": cmp(main["mem_bits"] / P, res.get("bpp")),
+            "bpp_morris": cmp(main["mem_S_morris"] / P, res.get("bpp_morris")),
+        },
+        "control_fresh": fresh,
+        "control_shuffled_order": shuf,
+        "notes": notes,
+    }
 
 
 def main():
