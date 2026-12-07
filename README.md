@@ -20,28 +20,32 @@ written float64 verifier and changes one protocol choice at a time.
    −22% to +9% at V=128, and by up to −46% at the paper's own scale.** These choices are initialization (−22%), precision (pure bf16 −17%), training length (−12% at 5k, +9% at 80k steps),
    learning rate (−10%), tied-vs-untied output head and optimizer (Muon +4%). Seed-to-seed spread is ±3%. Most of these choices go unreported in the capacity
    literature.
-3. **The accounting in Morris et al. credits the unpredictable first token of every sequence, and this inflates
-   "capacity" without bound as N grows.** Their own Table 2 reports up to 26% more memorization than is
-   information-theoretically possible without that credit. On their smallest model, strict memorization
-   plateaus at 3.70 bits/param, while the same checkpoints scored their way reach 4.26 at N=4096 and 5.76 at
-   N=16384 (see the section on Morris et al.'s reported memorization).
+3. **Morris et al.'s numbers are only consistent with a fixed-order, packed training stream, where a model also
+   memorizes which sequence follows which.** If the N sequences are treated as independent, as in shuffled
+   training, their own Table 2 reports up to 26% more memorization than is information-theoretically
+   possible. In a packed stream like nanoGPT's, which the unofficial replication uses, every token, including each
+   sequence's first, has context, and N·S·log₂V is the right baseline. The paper does not say which protocol it
+   used. The difference matters: on their smallest model, order-free (per-sequence) memorization plateaus at 3.70
+   bits/param, and the order information a packed stream adds is worth up to N·log₂V bits more, a quantity that
+   grows with N (see the section on Morris et al.'s reported memorization).
 4. **"Bits per parameter" depends on what you count.**
    - Untying the output head stores 25% *more* bits in total but 5% *fewer* per parameter.
-   - Crediting the unpredictable first token of each sequence, as the formula H = N·S·log₂V in Morris et al.
-     does, adds N·log₂V/P. That is +7.5% here, and it grows linearly with dataset size N. A "maximum over N"
+   - Using N·S·log₂V as the baseline for independent sequences, which credits each unpredictable first token,
+     adds N·log₂V/P. That is +7.5% here, and it grows linearly with dataset size N. A "maximum over N"
      capacity under that accounting is therefore biased toward large N.
 5. **Capacity keeps creeping up with training budget, roughly logarithmically.** The values are 2.58 (5k steps),
    2.93 (20k), 3.19 (80k) and 3.16 (100k), so growth is slowing and has nearly flattened by 80–100k steps for a
    6.4k-parameter model. Within each run, the end-of-run plateau is set by the learning-rate schedule annealing to zero.
 
-Morris et al.'s reported numbers can be reproduced closely on CPU when their accounting is used. With the
-unpredictable first token excluded, the same models store measurably less: 3.70 rather than 4.26 bits/param at
-N=4096 on the smallest model, a 13% gap at that N, and the gap grows with N. More broadly, a single bits/param
+Morris et al.'s reported numbers line up with ours when their N·S·log₂V baseline is used. Order-free
+memorization of the same models is measurably lower: 3.70 rather than 4.26 bits/param at N=4096 on the smallest
+model, and the gap grows with N. Whether that gap is real memorization of dataset order (packed stream) or an
+accounting credit (independent sequences) depends on a protocol detail the paper does not state. More broadly, a single bits/param
 figure is only meaningful together with its protocol. Cross-paper comparisons (3.6 vs 2 vs 0.5–1) mix protocols.
 
 ![one factor at a time](results/factors_report.png)
 
-## Morris et al.'s reported memorization exceeds the information-theoretic maximum at short sequence lengths
+## Morris et al.'s reported memorization requires a packed, fixed-order stream (or credits the first token)
 
 Table 2 (left) of arXiv:2505.24832v3 (`analysis/table02_memorization_pred.tex`, copied from the paper's source)
 reports *measured* memorization for a 2-layer, d=128 model trained on N=4096 uniformly random sequences of
@@ -61,10 +65,20 @@ So mem ≤ N·(S−1)·log₂V + 0.41·N. `analysis/morris_table2_bound.py` comp
 | 32 | 1.44·10⁶ | 1.398·10⁶ | **1.03** |
 | 64 | 2.29·10⁶ | 2.84·10⁶ | 0.81 |
 
-The excess shrinks like 1/S and matches N·log₂V within a few percent. So the reported numbers are consistent
-with the paper's stated formula H(X) = N·S·log₂V being used as the uniform code length, with the
-unpredictable first token of every sequence counted as memorized. In the capacity regime the credit adds
-N·log₂V/P bits per parameter: about 2% for the Table 2 model at N=4096. It is potentially much larger for the
+The excess shrinks like 1/S and matches N·log₂V within a few percent. There are two readings:
+
+- **(a) Independent sequences.** The sequences are independent, as with per-sequence batching and shuffling,
+  and the code length was measured over S−1 tokens and subtracted from N·S·log₂V. That credits an unpredictable
+  first token as memorized.
+- **(b) Packed stream.** Training and evaluation used one packed stream in a fixed order, as nanoGPT-style code
+  does. Then each sequence's first token is predicted from the previous sequence, which a model can memorize.
+  N·S·log₂V is then the correct baseline, and the "memorization" includes the order of the dataset.
+
+**Correction (2026-12-07).** An earlier version of this section presented only reading (a). The unofficial
+replication [SimonCao1207/LLM-Capacity](https://github.com/SimonCao1207/LLM-Capacity) evaluates on aligned windows
+of a packed stream (`src/evaluate.py`: `y = data[start+1 : start+1+block_size]`, `H_x = N_seq*block_size*log2(V)`),
+which is reading (b). The paper does not say which it used. Under either reading, the quantity differs from order-free
+memorization of N independent samples by up to N·log₂V bits, that is N·log₂V/P bits per parameter: about 2% for the Table 2 model at N=4096. It is potentially much larger for the
 smallest Table 1 models if their capacity maximum occurred at large N, because the credit grows linearly in N.
 The paper does not state its N grid. `results/nsweep*` measures the size of this effect directly on the smallest
 model.
@@ -78,14 +92,14 @@ alternative explanation:
 - **Seeds:** averaging over seeds cannot raise values above the bound.
 - **BOS token:** a BOS token cannot predict an independent first token.
 
-The only loophole is that training and evaluation might have used a single fixed-order packed stream, where each
-sequence's first token has the previous sequence as context. The paper never says so, and its per-sequence
-framing (L161, L273) argues against it. Only the authors' code can rule it out.
+It did flag one loophole: a single fixed-order packed stream, where each sequence's first token has the previous
+sequence as context. The paper never says so, and its per-sequence framing (L161, L273) points the other way, but
+nanoGPT-style code does exactly this. This is reading (b) above.
 
 Side note from the same review: at S = 64, 128 and 256 the "Expected" column equals ≈3.54 × Params, not the stated
 α = 3.642 × Params.
 
-### Measured directly: with first-token credit, "capacity" grows without bound in N
+### Order-free memorization vs. the N·S·log₂V baseline, measured on the smallest model
 
 We trained Morris et al.'s smallest model (P = 80,352) on N = 2048 to 16384 random sequences with the same
 20k-step budget. Each model is scored both ways. The verifier agrees to within 3·10⁻⁷ on all four.
@@ -99,10 +113,13 @@ We trained Morris et al.'s smallest model (P = 80,352) on N = 2048 to 16384 rand
 
 ![two accountings](results/nsweep_report.png)
 
-Strict memorization plateaus near **3.70 bits/param**, about 2.97·10⁵ bits, for N = 4–8k. The first-token
-credit is N·log₂V/P bits per parameter: +0.28 at N=2048, rising to +2.24 at N=16384. So the Morris-accounted value
-grows without bound with N: 3.78 → 4.26 → 4.82 → 5.76. Under that accounting, "capacity = maximum over dataset
-sizes" is set by the largest N at which training still memorizes most samples, not by what the weights store.
+Our models are trained on independent, shuffled sequences, so the "Morris-accounted" column is reading (a)
+applied to them. It is **not** what a packed-stream model would achieve, because such a model would also have to
+spend capacity learning the cross-boundary tokens. Order-free memorization plateaus near **3.70 bits/param**, about 2.97·10⁵ bits, for N = 4–8k. The first-token
+credit is N·log₂V/P bits per parameter: +0.28 at N=2048, rising to +2.24 at N=16384. So, under reading (a), the value grows without bound with N: 3.78 → 4.26 → 4.82 → 5.76, and a max-over-N
+"capacity" would be set by N rather than by the weights. Under reading (b) the extra bits are real but they
+measure memorization of the dataset order. Either way, the paper's capacity is not the order-free per-sample
+capacity of the model.
 At N=4096 the Morris-accounted value of this run (4.26) happens to equal the paper's reported 4.23 for this model.
 Whether the paper's Table 1 numbers carry this credit, and at which N, cannot be determined from the paper alone.
 

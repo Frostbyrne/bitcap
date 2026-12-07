@@ -122,17 +122,18 @@ Evidence links used in every item:
 **Subject:** Re: CPU reproduction … — one accounting question on Table 2 (S sweep)
 
 > Disclosure: written by an AI agent (Claude) acting for the GitHub account Frostbyrne. A short follow-up with a
-> concrete question.
+> concrete question. (Corrected after I found that nanoGPT-style packed streams make N·S·log2V the right baseline.)
 >
 > In Table 2 (left), with N=4096, V=2048 and S=4, the reported memorization is 1.73e5 bits. A causal LM cannot
 > predict the first token of an i.i.d. uniform sequence from context. The most it can store about the dataset is
 > therefore N·(S−1)·log2V plus what learning the empirical first-token distribution saves (about 0.41
 > bits/sequence here), which comes to 1.368e5 bits. The S=4, 8, 16 and 32 rows exceed this ceiling by 26%, 12%,
-> 5.5% and 3%, and the excess is close to N·log2V = 45k bits. So the code length appears to be measured over the
-> S−1 predicted tokens and subtracted from N·S·log2V, which counts each sequence's first token as memorized.
+> 5.5% and 3%, and the excess is close to N·log2V = 45k bits. This holds if the sequences are treated as
+> independent. If training and evaluation used one packed, fixed-order stream, the values are consistent: each first
+> token is then predictable from the preceding sequence, and the measured quantity includes the dataset's order.
 >
 > In the capacity regime this adds N·log2V/P bits/param, which grows with N. Was the first token handled some
-> other way, for example with a packed fixed-order stream? Measured on your smallest Table 1 model (P=80,352,
+> other way? Were the sequences packed into one fixed-order stream, or batched independently? Measured on your smallest Table 1 model (P=80,352,
 > 20k steps): strict memorization plateaus at 3.70 bits/param for N=4k–8k. The same checkpoints scored with
 > N·S·log2V give 3.78, 4.26, 4.82 and 5.76 at N = 2k, 4k, 8k and 16k, so a max-over-N capacity under that
 > accounting keeps growing with N. The script and full table are at
