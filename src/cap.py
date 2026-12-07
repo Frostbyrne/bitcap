@@ -8,7 +8,7 @@ p.add_argument('--heads', type=int, default=4); p.add_argument('--N', type=int, 
 p.add_argument('--steps', type=int, default=3000); p.add_argument('--lr', type=float, default=3e-3)
 p.add_argument('--bs', type=int, default=0); p.add_argument('--seed', type=int, default=0)
 p.add_argument('--dtype', default='fp32'); p.add_argument('--wd', type=float, default=0.0)
-p.add_argument('--threads', type=int, default=2); p.add_argument('--opt', default='adam'); p.add_argument('--mlr', type=float, default=0.02)
+p.add_argument('--threads', type=int, default=2); p.add_argument('--opt', default='adam'); p.add_argument('--mlr', type=float, default=0.02); p.add_argument('--tie', type=int, default=0); p.add_argument('--save', default='')
 a = p.parse_args(); torch.set_num_threads(a.threads); torch.manual_seed(a.seed)
 g = torch.Generator().manual_seed(1000 + a.seed)
 X = torch.randint(0, a.V, (a.N, a.L), generator=g)
@@ -29,6 +29,7 @@ class GPT(nn.Module):
         for b in s.blocks: h = b(h, m)
         return s.head(s.lnf(h))
 model = GPT(a.V, a.L, a.d, a.layers, a.heads)
+if a.tie: model.head.weight = model.tok.weight
 if a.dtype == 'bf16': model = model.to(torch.bfloat16)
 if a.dtype == 'fp64': model = model.to(torch.float64)
 def zeropower(G, steps=5):
@@ -54,7 +55,7 @@ class Multi:
     def __init__(s, opts): s.opts = opts; s.param_groups = [g for o in opts for g in o.param_groups]
     def zero_grad(s, set_to_none=True): [o.zero_grad(set_to_none=set_to_none) for o in s.opts]
     def step(s): [o.step() for o in s.opts]
-P = sum(q.numel() for q in model.parameters())
+P = sum(q.numel() for q in model.parameters())  # parameters() dedups tied weights
 hid = [q for n_, q in model.named_parameters() if q.ndim == 2 and 'blocks' in n_]
 rest = [q for n_, q in model.named_parameters() if not (q.ndim == 2 and 'blocks' in n_)]
 if a.opt == 'adam': opts = [torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=a.wd, betas=(0.9, 0.98))]
@@ -87,3 +88,4 @@ for step in range(a.steps):
 B = bits(); H = a.N * (a.L - 1) * math.log2(a.V)
 out = dict(vars(a), P=P, mem_bits=B, H_bits=H, bpp=B / P, frac=B / H, secs=time.time() - t0, curve=curve)
 print(json.dumps(out), flush=True)
+if a.save: torch.save({'args': vars(a), 'state': model.state_dict(), 'data_seed': 1000 + a.seed, 'result': out}, a.save)

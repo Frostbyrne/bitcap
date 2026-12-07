@@ -9,5 +9,6 @@ def run(k):
     args = cfgs[k]; log = os.path.join(out, f'job{i}_{k}.log')
     with open(log, 'w') as f:
         f.write(args + '\n'); f.flush()
-        subprocess.run([sys.executable, script] + shlex.split(args) + ['--threads', str(spec.get('threads', 2))], stdout=f, stderr=subprocess.STDOUT)
+        extra = ['--save', os.path.join(out, f'job{i}_{k}.pt')] if spec.get('save') else []
+        subprocess.run([sys.executable, script] + shlex.split(args) + ['--threads', str(spec.get('threads', 2))] + extra, stdout=f, stderr=subprocess.STDOUT)
 with ThreadPoolExecutor(spec.get('par', 2)) as ex: list(ex.map(run, range(len(cfgs))))
