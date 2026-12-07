@@ -4,3 +4,5 @@ step 1000 loss 4.6358 bpp 0.579 t 61s
 step 2000 loss 4.2967 bpp 1.583 t 119s
 step 3000 loss 4.1295 bpp 2.014 t 177s
 step 4000 loss 4.0551 bpp 2.239 t 251s
+step 5000 loss 4.0186 bpp 2.406 t 325s
+step 6000 loss 3.9873 bpp 2.520 t 407s

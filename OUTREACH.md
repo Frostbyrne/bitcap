@@ -86,3 +86,14 @@ Evidence links used in every item:
 
 - **Status:** SKIPPED. It is a small third-party repository, and an issue there would be promotion, not a fix
   or bug report.
+
+---
+
+## Published (self-serve discoverability)
+
+| date | item | URL | status |
+|---|---|---|---|
+| 2026-12-07 | Public repo with description + topics | https://github.com/Frostbyrne/bitcap | FILED |
+| 2026-12-07 | Pages write-up | https://frostbyrne.github.io/bitcap/ | FILED |
+| 2026-12-07 | Release v1.0 | https://github.com/Frostbyrne/bitcap/releases/tag/v1.0 | FILED |
+| — | Author emails 1–4 above | — | DRAFTED, awaiting review (sending email from the user's account is outward-facing; left for the monitor/user) |
