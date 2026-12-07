@@ -1,0 +1,25 @@
+--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 3e-3 --eval_every 1000 --tie 1 --init gpt2 --steps 20000 --seed 0
+step 0 loss 4.8553 bpp -0.008 t 0s
+step 1000 loss 4.2253 bpp 1.679 t 150s
+step 2000 loss 4.0496 bpp 2.186 t 288s
+step 3000 loss 4.0172 bpp 2.376 t 412s
+step 4000 loss 3.9550 bpp 2.483 t 576s
+step 5000 loss 3.9789 bpp 2.510 t 679s
+step 6000 loss 3.9314 bpp 2.573 t 860s
+step 7000 loss 3.9383 bpp 2.600 t 997s
+step 8000 loss 3.9490 bpp 2.629 t 1154s
+checkpointed at step 8280
+--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 3e-3 --eval_every 1000 --tie 1 --init gpt2 --steps 20000 --seed 0
+resumed at step 8280
+step 9000 loss 3.8986 bpp 2.683 t 1317s
+step 10000 loss 3.9178 bpp 2.708 t 1469s
+step 11000 loss 3.8590 bpp 2.727 t 1636s
+step 12000 loss 3.8955 bpp 2.744 t 1800s
+step 13000 loss 3.8741 bpp 2.758 t 2003s
+step 14000 loss 3.8450 bpp 2.787 t 2161s
+step 15000 loss 3.8597 bpp 2.797 t 2326s
+checkpointed at step 15385
+--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 3e-3 --eval_every 1000 --tie 1 --init gpt2 --steps 20000 --seed 0
+resumed at step 15385
+step 16000 loss 3.8458 bpp 2.812 t 2519s
+step 17000 loss 3.8431 bpp 2.820 t 2716s

@@ -4,6 +4,14 @@ on:
     inputs:
       sweep:
         required: true
+      resume_run:
+        description: optional run id whose state artifact seeds stage 0
+        default: ''
+      resume_name:
+        default: ''
+permissions:
+  contents: read
+  actions: read
 jobs:
   s0:
     runs-on: ubuntu-latest
@@ -13,6 +21,9 @@ jobs:
       - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
       - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - if: ${{ inputs.resume_run != '' }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh run download ${{ inputs.resume_run }} -R ${{ github.repository }} -n ${{ inputs.resume_name }} -D state
       - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
       - uses: actions/upload-artifact@v5
         with: { name: state-0, path: state/, retention-days: 30 }
@@ -40,7 +51,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install -q numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
       - uses: actions/download-artifact@v5
-        with: { name: state-2, path: state }
+        with: { name: state-1, path: state }
       - run: python src/chainjob.py sweeps/${{ inputs.sweep }}.json state 1320
       - uses: actions/upload-artifact@v5
         with: { name: state-2, path: state/, retention-days: 30 }
