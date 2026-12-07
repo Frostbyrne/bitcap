@@ -1,0 +1,29 @@
+--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 3e-3 --eval_every 1000 --tie 0 --init gpt2 --steps 20000
+step 0 loss 4.8563 bpp -0.008 t 0s
+step 1000 loss 4.0614 bpp 1.640 t 154s
+step 2000 loss 3.8849 bpp 2.058 t 334s
+step 3000 loss 3.8150 bpp 2.240 t 476s
+step 4000 loss 3.7801 bpp 2.342 t 606s
+step 5000 loss 3.7087 bpp 2.423 t 755s
+step 6000 loss 3.7076 bpp 2.493 t 902s
+step 7000 loss 3.6876 bpp 2.535 t 1063s
+checkpointed at step 7720
+--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 3e-3 --eval_every 1000 --tie 0 --init gpt2 --steps 20000
+resumed at step 7720
+step 8000 loss 3.6453 bpp 2.554 t 1242s
+step 9000 loss 3.6977 bpp 2.600 t 1433s
+step 10000 loss 3.6428 bpp 2.624 t 1631s
+step 11000 loss 3.6197 bpp 2.661 t 1814s
+step 12000 loss 3.5991 bpp 2.680 t 1993s
+step 13000 loss 3.6051 bpp 2.700 t 2138s
+step 14000 loss 3.5815 bpp 2.717 t 2313s
+checkpointed at step 14445
+--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 3e-3 --eval_every 1000 --tie 0 --init gpt2 --steps 20000
+resumed at step 14445
+step 15000 loss 3.5785 bpp 2.736 t 2472s
+step 16000 loss 3.5492 bpp 2.750 t 2612s
+step 17000 loss 3.5635 bpp 2.760 t 2745s
+step 18000 loss 3.5452 bpp 2.767 t 2883s
+step 19000 loss 3.5665 bpp 2.772 t 2965s
+step 19999 loss 3.5625 bpp 2.773 t 3063s
+{"V": 128, "L": 64, "d": 16, "layers": 1, "heads": 4, "N": 200, "steps": 20000, "lr": 0.003, "bs": 128, "seed": 0, "dtype": "fp32", "wd": 0.0, "threads": 1, "opt": "adam", "mlr": 0.02, "tie": 0, "init": "gpt2", "save": "results/factors_local/c4.pt", "ckpt": "results/factors_local/c4.ckpt", "budget": 1200.0, "eval_every": 1000, "P": 8432, "mem_bits": 23382.18017390539, "H_bits": 88200.0, "bpp": 2.773028958005858, "frac": 0.26510408360436954, "secs": 3063.400959968567, "curve": [[0, -0.007720900387204782], [1000, 1.6399443978893828], [2000, 2.0582733739663506], [3000, 2.2397384289382227], [4000, 2.3419685820933047], [5000, 2.4234197326294407], [6000, 2.49283323066735], [7000, 2.5351364461953736], [8000, 2.55406679261477], [9000, 2.599728467073646], [10000, 2.624316396547703], [11000, 2.6611424835307833], [12000, 2.68043641236976], [13000, 2.699542534848623], [14000, 2.717201011149529], [15000, 2.736339882780155], [16000, 2.7503210971830425], [17000, 2.7604064992261397], [18000, 2.766971701629675], [19000, 2.7718680339933424], [19999, 2.773028958005858]], "bpp_morris": 2.9390631136035807, "P_untied": 8432}

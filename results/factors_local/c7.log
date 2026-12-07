@@ -1,0 +1,8 @@
+--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 3e-3 --eval_every 1000 --tie 1 --init gpt2 --steps 5000
+step 0 loss 4.8553 bpp -0.008 t 0s
+step 1000 loss 4.1462 bpp 1.979 t 124s
+step 2000 loss 4.0414 bpp 2.305 t 245s
+step 3000 loss 3.9839 bpp 2.469 t 375s
+step 4000 loss 3.9661 bpp 2.555 t 512s
+step 4999 loss 3.9220 bpp 2.578 t 636s
+{"V": 128, "L": 64, "d": 16, "layers": 1, "heads": 4, "N": 200, "steps": 5000, "lr": 0.003, "bs": 128, "seed": 0, "dtype": "fp32", "wd": 0.0, "threads": 1, "opt": "adam", "mlr": 0.02, "tie": 1, "init": "gpt2", "save": "results/factors_local/c7.pt", "ckpt": "results/factors_local/c7.ckpt", "budget": 1200.0, "eval_every": 1000, "P": 6384, "mem_bits": 16457.85825013624, "H_bits": 88200.0, "bpp": 2.577985314870965, "frac": 0.18659703231446984, "secs": 636.5267934799194, "curve": [[0, -0.007773727058328835], [1000, 1.9793941313050698], [2000, 2.305127444454167], [3000, 2.4692807209122227], [4000, 2.554586046773449], [4999, 2.577985314870965]], "bpp_morris": 2.797283560485, "P_untied": 8432}

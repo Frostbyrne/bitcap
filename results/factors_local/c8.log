@@ -1,0 +1,6 @@
+--V 128 --L 64 --d 16 --layers 1 --N 200 --bs 128 --lr 3e-3 --eval_every 1000 --tie 1 --init gpt2 --steps 80000
+step 0 loss 4.8553 bpp -0.008 t 0s
+step 1000 loss 4.6358 bpp 0.579 t 61s
+step 2000 loss 4.2967 bpp 1.583 t 119s
+step 3000 loss 4.1295 bpp 2.014 t 177s
+step 4000 loss 4.0551 bpp 2.239 t 251s
