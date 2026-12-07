@@ -1,0 +1,8 @@
+{
+ "configs": [
+  "--V 128 --L 64 --d 16 --layers 1 --tie 1 --init gpt2 --bs 128 --steps 100000 --eval_every 2500 --N 200 --lr 3e-3",
+  "--V 128 --L 64 --d 16 --layers 1 --tie 1 --init gpt2 --bs 128 --steps 100000 --eval_every 2500 --N 200 --lr 3e-3 --opt muon --mlr 0.05",
+  "--V 128 --L 64 --d 16 --layers 1 --tie 1 --init gpt2 --bs 128 --steps 100000 --eval_every 2500 --N 200 --lr 1e-3",
+  "--V 128 --L 64 --d 16 --layers 1 --tie 1 --init gpt2 --bs 128 --steps 100000 --eval_every 2500 --N 400 --lr 3e-3"
+ ]
+}
