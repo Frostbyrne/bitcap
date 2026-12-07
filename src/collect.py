@@ -1,7 +1,7 @@
 # Download artifacts of a sweep run and gather final JSON lines into results/<sweep>.jsonl
 import json, sys, subprocess, glob, os
 sweep, run = sys.argv[1], sys.argv[2]
-raw = f'results/raw/{sweep}'; os.makedirs(raw, exist_ok=True)
+raw = f'results/raw/{sweep}'; subprocess.run(['rm', '-rf', raw]); os.makedirs(raw, exist_ok=True)
 subprocess.run(['gh', 'run', 'download', run, '-R', 'Frostbyrne/bitcap', '-D', raw], check=False)
 rows = []
 for f in sorted(glob.glob(f'{raw}/**/*.log', recursive=True)):
