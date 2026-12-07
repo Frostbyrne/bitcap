@@ -8,7 +8,7 @@ p.add_argument('--heads', type=int, default=4); p.add_argument('--N', type=int, 
 p.add_argument('--steps', type=int, default=3000); p.add_argument('--lr', type=float, default=3e-3)
 p.add_argument('--bs', type=int, default=0); p.add_argument('--seed', type=int, default=0)
 p.add_argument('--dtype', default='fp32'); p.add_argument('--wd', type=float, default=0.0)
-p.add_argument('--threads', type=int, default=2); p.add_argument('--opt', default='adam')
+p.add_argument('--threads', type=int, default=2); p.add_argument('--opt', default='adam'); p.add_argument('--mlr', type=float, default=0.02)
 a = p.parse_args(); torch.set_num_threads(a.threads); torch.manual_seed(a.seed)
 g = torch.Generator().manual_seed(1000 + a.seed)
 X = torch.randint(0, a.V, (a.N, a.L), generator=g)
@@ -25,14 +25,44 @@ class GPT(nn.Module):
         s.blocks = nn.ModuleList([Block(d, h) for _ in range(n)]); s.lnf = nn.LayerNorm(d); s.head = nn.Linear(d, V, bias=False)
         s.register_buffer('m', torch.triu(torch.full((L, L), float('-inf')), 1))
     def forward(s, x):
-        T = x.shape[1]; h = s.tok(x) + s.pos(torch.arange(T)); m = s.m[:T, :T]
+        T = x.shape[1]; h = s.tok(x) + s.pos(torch.arange(T, device=x.device)); m = s.m[:T, :T]
         for b in s.blocks: h = b(h, m)
         return s.head(s.lnf(h))
 model = GPT(a.V, a.L, a.d, a.layers, a.heads)
 if a.dtype == 'bf16': model = model.to(torch.bfloat16)
+if a.dtype == 'fp64': model = model.to(torch.float64)
+def zeropower(G, steps=5):
+    # Newton-Schulz orthogonalization (Muon, Jordan et al. 2024)
+    a_, b_, c_ = 3.4445, -4.7750, 2.0315
+    X = G.float(); X = X / (X.norm() + 1e-7); tr = X.shape[0] > X.shape[1]
+    if tr: X = X.T
+    for _ in range(steps):
+        A = X @ X.T; B = b_ * A + c_ * A @ A; X = a_ * X + B @ X
+    return (X.T if tr else X).to(G.dtype)
+class Muon(torch.optim.Optimizer):
+    def __init__(s, params, lr, momentum=0.95):
+        super().__init__(params, dict(lr=lr, momentum=momentum))
+    @torch.no_grad()
+    def step(s):
+        for g in s.param_groups:
+            for q in g['params']:
+                if q.grad is None: continue
+                st = s.state[q]; buf = st.setdefault('buf', torch.zeros_like(q.grad))
+                buf.mul_(g['momentum']).add_(q.grad); u = q.grad.add(buf, alpha=g['momentum'])
+                u = zeropower(u); q.add_(u, alpha=-g['lr'] * max(1, q.shape[0] / q.shape[1]) ** 0.5)
+class Multi:
+    def __init__(s, opts): s.opts = opts; s.param_groups = [g for o in opts for g in o.param_groups]
+    def zero_grad(s, set_to_none=True): [o.zero_grad(set_to_none=set_to_none) for o in s.opts]
+    def step(s): [o.step() for o in s.opts]
 P = sum(q.numel() for q in model.parameters())
-opt = (torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=a.wd, betas=(0.9, 0.98)) if a.opt == 'adam' else None)
-sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=a.lr, total_steps=a.steps, pct_start=0.05)
+hid = [q for n_, q in model.named_parameters() if q.ndim == 2 and 'blocks' in n_]
+rest = [q for n_, q in model.named_parameters() if not (q.ndim == 2 and 'blocks' in n_)]
+if a.opt == 'adam': opts = [torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=a.wd, betas=(0.9, 0.98))]
+elif a.opt == 'muon': opts = [Muon(hid, lr=a.mlr), torch.optim.AdamW(rest, lr=a.lr, betas=(0.9, 0.98))]
+elif a.opt == 'sgd': opts = [torch.optim.SGD(model.parameters(), lr=a.lr, momentum=0.9, nesterov=True)]
+elif a.opt == 'lbfgs': opts = [torch.optim.LBFGS(model.parameters(), lr=1, history_size=50, max_iter=20, line_search_fn='strong_wolfe')]
+scheds = [] if a.opt == 'lbfgs' else [torch.optim.lr_scheduler.OneCycleLR(o, max_lr=[g['lr'] for g in o.param_groups], total_steps=a.steps, pct_start=0.05) for o in opts]
+opt = Multi(opts)
 bs = a.bs or a.N
 def bits():
     with torch.no_grad():
@@ -45,9 +75,13 @@ def bits():
 t0 = time.time(); curve = []
 for step in range(a.steps):
     idx = torch.randint(0, a.N, (bs,)) if bs < a.N else torch.arange(a.N)
-    xb = X[idx]; lo = model(xb[:, :-1])
-    loss = F.cross_entropy(lo.float().reshape(-1, a.V), xb[:, 1:].reshape(-1))
-    opt.zero_grad(set_to_none=True); loss.backward(); opt.step(); sched.step()
+    xb = X[idx]
+    def closure():
+        opt.zero_grad(set_to_none=True); lo = model(xb[:, :-1])
+        l = F.cross_entropy(lo.float().reshape(-1, a.V), xb[:, 1:].reshape(-1)); l.backward(); return l
+    if a.opt == 'lbfgs': loss = opts[0].step(closure)
+    else:
+        loss = closure(); opt.step(); [sc.step() for sc in scheds]
     if step % max(1, a.steps // 20) == 0 or step == a.steps - 1:
         b = bits(); curve.append((step, b / P)); print(f'step {step} loss {loss.item():.4f} bpp {b/P:.3f} t {time.time()-t0:.0f}s', flush=True)
 B = bits(); H = a.N * (a.L - 1) * math.log2(a.V)
