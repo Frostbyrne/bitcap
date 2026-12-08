@@ -123,6 +123,34 @@ capacity of the model.
 At N=4096 the Morris-accounted value of this run (4.26) happens to equal the paper's reported 4.23 for this model.
 Whether the paper's Table 1 numbers carry this credit, and at which N, cannot be determined from the paper alone.
 
+### Testing reading (b) directly: packed fixed-order training at equal budget
+
+We trained the same model nanoGPT-style: one fixed-order stream, random-offset training windows and aligned
+evaluation windows (`--packed 1`). Here every target has context, and N·S·log₂V is the correct baseline. The
+independent verifier was extended for packed checkpoints (agreement ≤ 10⁻⁶). It also splits memorized bits into
+within-sequence targets and cross-boundary targets, the first token of the next sequence, which is the only place
+dataset-order information can live.
+
+| N | packed stream: bits/param (total bits) | of which dataset-order bits (max possible) | independent, strict | independent + first-token credit |
+|---|---|---|---|---|
+| 2048 | 2.39 (192,192) | 3,538 (22,517) | 3.50 | 3.78 |
+| 4096 | 2.47 (198,435) | 3,504 (45,045) | 3.70 | 4.26 |
+| 8192 | 2.45 (197,209) | 3,531 (90,101) | 3.70 | 4.82 |
+| 16384 | 2.14 (171,914) | 3,076 (180,213) | 3.52 | 5.76 |
+
+At the same 20k-step budget:
+- **Order information is tiny.** Packed models store about 3.5k bits of order, 1.8% of what they memorize, and
+  this does not grow with N. Shuffling the sequence order removes 6–7k bits.
+- **Within-sequence memorization is also lower.** It is about 1.9·10⁵ bits, against 2.97·10⁵ for independent
+  training, because the model has to recognise each sequence at every offset.
+- **Only one protocol lands on the paper's number.** Morris et al.'s 4.23 bits/param for this model is reproduced
+  only by independent-sequence training scored with first-token credit (4.26 at N=4096). For a packed stream to
+  explain the gap, order memorization would have to supply about N·log₂V = 45k bits at N=4096, more than 10× what
+  it supplies here.
+
+This favours reading (a) but does not prove it. Their budget is about 400× ours, and order memorization could grow
+with much longer training. Their code would settle it.
+
 ## One factor at a time
 
 Setup: 1 layer, d=16, V=128, L=64, N=200 random sequences, batch 128, Adam lr 3e-3 with one-cycle schedule,

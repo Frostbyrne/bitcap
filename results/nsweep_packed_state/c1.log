@@ -1,0 +1,53 @@
+--V 2048 --L 64 --d 32 --layers 1 --tie 1 --init gpt2 --bs 256 --steps 20000 --eval_every 1000 --lr 3e-3 --packed 1 --N 4096
+step 0 loss 7.6307 bpp -0.030 t 7s
+step 1000 loss 7.4039 bpp 0.965 t 864s
+checkpointed at step 1538
+--V 2048 --L 64 --d 32 --layers 1 --tie 1 --init gpt2 --bs 256 --steps 20000 --eval_every 1000 --lr 3e-3 --packed 1 --N 4096
+resumed at step 1538
+step 2000 loss 7.2916 bpp 1.451 t 1572s
+step 3000 loss 7.2740 bpp 1.708 t 2114s
+checkpointed at step 3974
+--V 2048 --L 64 --d 32 --layers 1 --tie 1 --init gpt2 --bs 256 --steps 20000 --eval_every 1000 --lr 3e-3 --packed 1 --N 4096
+resumed at step 3974
+step 4000 loss 7.2350 bpp 1.841 t 2671s
+step 5000 loss 7.2110 bpp 1.934 t 3542s
+checkpointed at step 5486
+--V 2048 --L 64 --d 32 --layers 1 --tie 1 --init gpt2 --bs 256 --steps 20000 --eval_every 1000 --lr 3e-3 --packed 1 --N 4096
+resumed at step 5486
+step 6000 loss 7.1812 bpp 2.000 t 4314s
+step 7000 loss 7.1872 bpp 2.060 t 4992s
+checkpointed at step 7430
+--V 2048 --L 64 --d 32 --layers 1 --tie 1 --init gpt2 --bs 256 --steps 20000 --eval_every 1000 --lr 3e-3 --packed 1 --N 4096
+resumed at step 7430
+step 8000 loss 7.1764 bpp 2.102 t 5585s
+step 9000 loss 7.1622 bpp 2.153 t 6120s
+checkpointed at step 9899
+--V 2048 --L 64 --d 32 --layers 1 --tie 1 --init gpt2 --bs 256 --steps 20000 --eval_every 1000 --lr 3e-3 --packed 1 --N 4096
+resumed at step 9899
+step 10000 loss 7.1618 bpp 2.202 t 6676s
+step 11000 loss 7.1453 bpp 2.249 t 7349s
+checkpointed at step 11859
+--V 2048 --L 64 --d 32 --layers 1 --tie 1 --init gpt2 --bs 256 --steps 20000 --eval_every 1000 --lr 3e-3 --packed 1 --N 4096
+resumed at step 11859
+step 12000 loss 7.1388 bpp 2.292 t 8054s
+step 13000 loss 7.1438 bpp 2.333 t 8916s
+checkpointed at step 13382
+--V 2048 --L 64 --d 32 --layers 1 --tie 1 --init gpt2 --bs 256 --steps 20000 --eval_every 1000 --lr 3e-3 --packed 1 --N 4096
+resumed at step 13382
+step 14000 loss 7.1194 bpp 2.367 t 9665s
+step 15000 loss 7.1084 bpp 2.402 t 10343s
+checkpointed at step 15329
+--V 2048 --L 64 --d 32 --layers 1 --tie 1 --init gpt2 --bs 256 --steps 20000 --eval_every 1000 --lr 3e-3 --packed 1 --N 4096
+resumed at step 15329
+step 16000 loss 7.0883 bpp 2.428 t 11142s
+checkpointed at step 16872
+--V 2048 --L 64 --d 32 --layers 1 --tie 1 --init gpt2 --bs 256 --steps 20000 --eval_every 1000 --lr 3e-3 --packed 1 --N 4096
+resumed at step 16872
+step 17000 loss 7.1323 bpp 2.448 t 11957s
+step 18000 loss 7.1017 bpp 2.461 t 12508s
+step 19000 loss 7.0970 bpp 2.468 t 13060s
+checkpointed at step 19262
+--V 2048 --L 64 --d 32 --layers 1 --tie 1 --init gpt2 --bs 256 --steps 20000 --eval_every 1000 --lr 3e-3 --packed 1 --N 4096
+resumed at step 19262
+step 19999 loss 7.1123 bpp 2.470 t 13604s
+{"V": 2048, "L": 64, "d": 32, "layers": 1, "heads": 4, "N": 4096, "steps": 20000, "lr": 0.003, "bs": 256, "seed": 0, "dtype": "fp32", "wd": 0.0, "threads": 1, "opt": "adam", "mlr": 0.02, "tie": 1, "init": "gpt2", "packed": 1, "save": "state/c1.pt", "ckpt": "state/c1.ckpt", "budget": 1319.9879286289215, "eval_every": 1000, "P": 80352, "mem_bits": 198434.7953078919, "H_bits": 2882880.0, "bpp": 2.4695688384594274, "frac": 0.06883213845456346, "secs": 13606.473036050797, "curve": [[0, -0.02975618862770678], [1000, 0.9653318622169289], [2000, 1.4513091413744077], [3000, 1.7078793797931517], [4000, 1.840776609324961], [5000, 1.9339053284633898], [6000, 2.0002905407394604], [7000, 2.0604690420195726], [8000, 2.1022495995682156], [9000, 2.152517113410919], [10000, 2.202073172765924], [11000, 2.248766581650731], [12000, 2.2924772680934367], [13000, 2.333027929556098], [14000, 2.3672349755314763], [15000, 2.4021804080256297], [16000, 2.4279711942885336], [17000, 2.4477965356672375], [18000, 2.4611379905634516], [19000, 2.46808757675003], [19999, 2.4695688384594274]], "bpp_morris": 3.0303016142459667, "P_untied": 145888}

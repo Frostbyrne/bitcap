@@ -133,7 +133,9 @@ Evidence links used in every item:
 > token is then predictable from the preceding sequence, and the measured quantity includes the dataset's order.
 >
 > In the capacity regime this adds N·log2V/P bits/param, which grows with N. Was the first token handled some
-> other way? Were the sequences packed into one fixed-order stream, or batched independently? Measured on your smallest Table 1 model (P=80,352,
+> other way? Were the sequences packed into one fixed-order stream, or batched independently? I tested both at
+> equal budget on your smallest model. Packed training reaches 2.47 bits/param, and only about 3.5k bits of that are
+> dataset order. Independent training scored with N·S·log2V gives 4.26, close to your 4.23. Measured on your smallest Table 1 model (P=80,352,
 > 20k steps): strict memorization plateaus at 3.70 bits/param for N=4k–8k. The same checkpoints scored with
 > N·S·log2V give 3.78, 4.26, 4.82 and 5.76 at N = 2k, 4k, 8k and 16k, so a max-over-N capacity under that
 > accounting keeps growing with N. The script and full table are at
