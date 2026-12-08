@@ -27,7 +27,10 @@ written float64 verifier and changes one protocol choice at a time.
    sequence's first, has context, and N·S·log₂V is the right baseline. The paper does not say which protocol it
    used. The difference matters: on their smallest model, order-free (per-sequence) memorization plateaus at 3.70
    bits/param, and the order information a packed stream adds is worth up to N·log₂V bits more, a quantity that
-   grows with N (see the section on Morris et al.'s reported memorization).
+   grows with N (see the section on Morris et al.'s reported memorization). Tested at equal budget, packed
+   training learns only about 3.5k bits of order (1.8% of what it memorizes) and reaches 2.47 bits/param. The
+   paper's 4.23 is matched only by independent training scored with first-token credit (4.26). That favours the
+   credit reading, with the caveat that their training budget is about 400× ours.
 4. **"Bits per parameter" depends on what you count.**
    - Untying the output head stores 25% *more* bits in total but 5% *fewer* per parameter.
    - Using N·S·log₂V as the baseline for independent sequences, which credits each unpredictable first token,
