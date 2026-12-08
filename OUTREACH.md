@@ -17,7 +17,7 @@ Evidence links used in every item:
 
 - **Channel:** email to the corresponding author (address on the arXiv PDF). There is no official code repository
   to file an issue on (checked `gh repo list jxmorris12`, 2026-12-07).
-- **Status:** SENT 2026-12-07 by monitor outreach fork to saeedm@meta.com (the corresponding author named on the arXiv PDF), with figures corrected to results/factors_report.md (bf16 -17%, not -35%; unverifiable 3.39e5 figure omitted)
+- **Status:** UNDELIVERED. Both the 15:11Z email and the 01:41Z follow-up BOUNCED (saeedm@meta.com: address not found; it is the only address printed on the arXiv PDF). Neither Jack Morris's GitHub profile nor jxmo.io lists a public email, and there is no official code repository, so there is currently no verified channel; do not guess addresses. Originally: sent by monitor outreach fork to saeedm@meta.com (the corresponding author named on the arXiv PDF), with figures corrected to results/factors_report.md (bf16 -17%, not -35%; unverifiable 3.39e5 figure omitted)
 
 **Subject:** CPU reproduction of your 1-layer d=32 capacity result + protocol-sensitivity numbers
 
@@ -116,7 +116,7 @@ Evidence links used in every item:
 ## 1b. Follow-up to Morris et al.: Table 2 exceeds the information-theoretic maximum
 
 - **Channel:** reply in the thread the monitor started with saeedm@meta.com.
-- **Status:** SENT 2026-12-07 by monitor as a reply in the saeedm@meta.com thread. (Was: drafted; Gmail sends from this session are blocked by a
+- **Status:** BOUNCED 2026-12-07 (saeedm@meta.com not found), so it was not delivered. Sent by monitor as a reply in the saeedm@meta.com thread. (Was: drafted; Gmail sends from this session are blocked by a
   permission check (see item 2).
 
 **Subject:** Re: CPU reproduction … — one accounting question on Table 2 (S sweep)
