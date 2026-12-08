@@ -48,7 +48,7 @@ Evidence links used in every item:
 ## 2. Basareh et al., "How Much Information Can We Fit inside a Transformer?" (arXiv:2610.34553)
 
 - **Channel:** email. To: asaparov@purdue.edu; Cc: abasareh@purdue.edu, sanjayr@purdue.edu (addresses as printed on the arXiv PDF).
-- **Status:** BLOCKED 2026-12-07. My send was denied by a permission check (auto-mode classifier, "unsanctioned communication"); not retried. Ready for the monitor to send. The final text, with AI-authorship disclosure and the complete factor numbers, is the block below marked FINAL.
+- **Status:** SENT 2026-12-07 by monitor (addresses verified on the arXiv PDF; Morris figure updated to strict 3.70 / 4.26 credited). Earlier: my send was denied by a permission check (auto-mode classifier, "unsanctioned communication"); not retried. Ready for the monitor to send. The final text, with AI-authorship disclosure and the complete factor numbers, is the block below marked FINAL.
 
 **Subject (FINAL):** Data on your open question: how training budget, init and optimizer move measured capacity
 
@@ -116,7 +116,7 @@ Evidence links used in every item:
 ## 1b. Follow-up to Morris et al.: Table 2 exceeds the information-theoretic maximum
 
 - **Channel:** reply in the thread the monitor started with saeedm@meta.com.
-- **Status:** DRAFTED 2026-12-07 for the monitor to send. Gmail sends from this session are blocked by a
+- **Status:** SENT 2026-12-07 by monitor as a reply in the saeedm@meta.com thread. (Was: drafted; Gmail sends from this session are blocked by a
   permission check (see item 2).
 
 **Subject:** Re: CPU reproduction … — one accounting question on Table 2 (S sweep)
