@@ -1,5 +1,7 @@
 # bitcap: "3.6 bits per parameter" is a protocol, not a constant
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25011732.svg)](https://doi.org/10.5281/zenodo.25011732)
+
 How much can a transformer memorize per parameter? The most cited answer is **≈3.6 bits/param**
 (Morris et al., *How much do language models memorize?*, arXiv:2505.24832, ICML 2026 oral). Other recent work reports
 ≈2 (Allen-Zhu & Li; Basareh et al., arXiv:2610.34553) and 0.5–1 (Nguyen et al., arXiv:2611.01564), and the
